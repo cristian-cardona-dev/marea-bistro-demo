@@ -905,3 +905,52 @@ section[id]{scroll-margin-top:84px}
   html{scroll-behavior:auto}
   #hero [data-parallax]{transform:none !important}
 }
+
+
+/* ===== Carta cálida + fotos encajadas (2026-12-26) =====
+   La carta pasa del verde salvia a marfil/arena cálido, a juego con el
+   atardecer del hero. Texto oscuro cálido y acentos terracota con
+   contraste WCAG: tinta #33261a sobre #f7f1e5 = 13,0:1; nota #5d4a38
+   = 7,5:1; precio terracota #9a4a2a = 5,5:1. */
+#carta {
+  background-color: #f7f1e5;
+  background-image: radial-gradient(
+    ellipse 58% 30% at 96% 18%,
+    color-mix(in oklab, #c98a5e 14%, transparent),
+    transparent 78%
+  );
+  color: #33261a;
+}
+#carta .market-row .dish-name { color: #33261a; }
+#carta .market-row .dish-price { color: #9a4a2a; }
+#carta .market-note { color: #5d4a38; }
+#carta .market-empty { color: #5d4a38; border-top-color: #e2d3ba; }
+#carta h3::after { background: #b65c38; }
+#carta .market-item {
+  border-bottom: 1px solid color-mix(in oklab, #c98a5e 28%, transparent);
+}
+#carta .market-item:hover,
+#carta .market-item:focus-within {
+  background-color: color-mix(in oklab, #b65c38 6%, transparent);
+}
+
+/* Fotos de comida: cada foto ocupa exactamente su celda, sin huecos,
+   sin desbordes y sin deformarse. Celda uniforme 4/3 en galería y
+   destacados; la imagen rellena con cover centrada en el plato. */
+#galeria .gallery-cell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #f3ead9;
+}
+#galeria .gallery-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
