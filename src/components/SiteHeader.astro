@@ -17,7 +17,6 @@ const links = [
       {links.map(([href, label]) => (
         <a href={href} data-target={href} class="relative inline-flex min-h-[44px] items-center px-1 font-medium">{label}</a>
       ))}
-      <a href={`tel:${location.phone.replace(/\s/g, '')}`} class="inline-flex min-h-[44px] items-center font-medium">{location.phone}</a>
     </div>
     <div class="flex items-center gap-3">
       <a href="#reservas" class="btn-square !min-h-[44px]">Reservar mesa</a>
@@ -26,7 +25,7 @@ const links = [
           <span data-current-label>Secciones</span>
           <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </summary>
-        <div data-marea-menu-links class="absolute right-0 top-full z-50 mt-2 grid min-w-52 gap-1 border border-ink/15 bg-ground p-2 shadow-xl">
+        <div data-marea-menu-links class="absolute right-0 top-full z-50 mt-2 grid min-w-52 gap-1 border border-sand bg-ground p-2 shadow-xl">
           <a href="#hero" class="inline-flex min-h-[44px] items-center px-3 text-ink">Inicio</a>
           {links.map(([href, label]) => (
             <a href={href} class="inline-flex min-h-[44px] items-center px-3 text-ink">{label}</a>
@@ -60,7 +59,7 @@ const links = [
     #main-nav:not(.scrolled) { background: transparent; color: var(--color-ground); margin-bottom: -68px; }
     #main-nav:not(.scrolled) a { color: var(--color-ground); }
     #main-nav:not(.scrolled) .btn-square { color: var(--color-ground); }
-    #main-nav.scrolled { background: var(--color-ground); color: var(--color-ink); box-shadow: 0 1px 0 rgba(24,52,58,.12); }
+    #main-nav.scrolled { background: var(--color-ground); color: var(--color-ink); box-shadow: 0 1px 0 rgba(46,33,24,.14); }
     #main-nav.scrolled a { color: var(--color-ink); }
     #main-nav.scrolled .btn-square { color: var(--color-ground); }
     #main-nav [data-marea-compact] summary::-webkit-details-marker { display: none; }

@@ -21,6 +21,11 @@
   --color-accent: var(--site-accent);
   --color-secondary: var(--site-secondary);
   --color-muted: var(--site-muted);
+  /* Paleta única Marea (2026-12-26): marfil, arena, tinta cálida,
+     verde petróleo y terracota como único acento. */
+  --color-petrol: var(--site-secondary);
+  --color-sand: var(--site-ground-alt);
+  --color-card: #fffaf0;
 
   --font-display: var(--site-font-display);
   --font-body: var(--site-font-body);
@@ -32,23 +37,23 @@
 
 html {
   /* Light palette (perceptually balanced OKLCH equivalents of the hex theme) */
-  --site-ground: #F2F3EE;
-  --site-ground-alt: #E6EBE6;
-  --site-ink: #18343A;
-  --site-accent: #1A6F70;
-  --site-secondary: #53706C;
-  --site-muted: #4B615E;
+  --site-ground: #f7f1e5;
+  --site-ground-alt: #eadfc9;
+  --site-ink: #2e2118;
+  --site-accent: #9a4a2a;
+  --site-secondary: #173f3a;
+  --site-muted: #5d4a38;
   --site-font-display: "Newsreader", serif;
   --site-font-body: "DM Sans", sans-serif;
 
   /* ---------- OKLCH palette (perceptual control) ---------- */
-  --oklch-ground: oklch(94% 0.003 105);
-  --oklch-ground-alt: oklch(90% 0.004 105);
-  --oklch-ink: oklch(14% 0.012 105);
-  --oklch-accent: oklch(42% 0.055 190);
-  --oklch-accent-dim: oklch(42% 0.055 190 / 0.35);   /* subtle accent line */
-  --oklch-secondary: oklch(58% 0.012 105);
-  --oklch-muted: oklch(52% 0.009 105);
+  --oklch-ground: oklch(95% 0.02 85);
+  --oklch-ground-alt: oklch(89% 0.035 82);
+  --oklch-ink: oklch(24% 0.03 55);
+  --oklch-accent: oklch(47% 0.11 42);
+  --oklch-accent-dim: oklch(47% 0.11 42 / 0.35);   /* subtle accent line */
+  --oklch-secondary: oklch(32% 0.045 185);
+  --oklch-muted: oklch(42% 0.04 60);
   color-scheme: light;
 
   /* ---------- Motion tokens ---------- */
@@ -62,9 +67,9 @@ html {
   --stagger-base: 160ms;
 
   /* ---------- Elevation shadows ---------- */
-  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.06), 0 2px 4px oklch(0 0 0 / 0.04);
-  --shadow-2: 0 4px 8px oklch(0 0 0 / 0.06), 0 8px 16px oklch(0 0 0 / 0.03);
-  --shadow-3: 0 12px 24px oklch(0 0 0 / 0.07), 0 24px 48px oklch(0 0 0 / 0.04);
+  --shadow-1: 0 1px 2px oklch(24% 0.03 55 / 0.06), 0 2px 4px oklch(24% 0.03 55 / 0.04);
+  --shadow-2: 0 4px 8px oklch(24% 0.03 55 / 0.06), 0 8px 16px oklch(24% 0.03 55 / 0.03);
+  --shadow-3: 0 12px 24px oklch(24% 0.03 55 / 0.07), 0 24px 48px oklch(24% 0.03 55 / 0.04);
   --shadow-focus: 0 0 0 3px var(--oklch-accent-dim);
 
   /* ---------- Radius scale ---------- */
@@ -469,7 +474,7 @@ nav.scrolled {
 /* Hero frame — hairline editorial border around the photograph stage.
    Static outline only; never hides the image or its credit. */
 figure[data-motion="hero"] {
-  outline: 1px solid oklch(0 0 0 / 0.10);
+  outline: 1px solid oklch(24% 0.03 55 / 0.10);
   outline-offset: -1px;
 }
 
@@ -480,7 +485,7 @@ figure[data-motion="hero"] {
 
 /* Booking close — soft top separation from the gallery. */
 #reservas {
-  border-top: 1px solid oklch(0 0 0 / 0.08);
+  border-top: 1px solid oklch(24% 0.03 55 / 0.08);
 }
 
 /* ------------------------------------------------------------------ */
@@ -507,7 +512,7 @@ nav a:focus-visible {
 
 #main-nav [data-marea-rail] a {
   color: var(--color-ink);
-  border-color: oklch(0 0 0 / 0.5);
+  border-color: oklch(24% 0.03 55 / 0.5);
 }
 
 #main-nav [data-marea-rail] a:hover {
@@ -551,7 +556,7 @@ nav a:focus-visible {
 /* ------------------------------------------------------------------ */
 
 #galeria figure {
-  border: 1px solid oklch(0 0 0 / 0.06);
+  border: 1px solid oklch(24% 0.03 55 / 0.06);
   border-radius: var(--radius-md);
   overflow: hidden;
   transition: border-color var(--duration-base) var(--ease-standard);
@@ -562,7 +567,7 @@ nav a:focus-visible {
 }
 
 #galeria figcaption {
-  border-top: 1px solid oklch(0 0 0 / 0.06);
+  border-top: 1px solid oklch(24% 0.03 55 / 0.06);
   padding-top: 0.5rem;
   margin-top: 0.75rem;
 }
@@ -633,7 +638,7 @@ figure[data-motion="hero"] figcaption {
 
 /* --- Nav: scrolled state refinement ------------------------------- */
 nav.scrolled {
-  border-bottom: 1px solid oklch(0 0 0 / 0.06);
+  border-bottom: 1px solid oklch(24% 0.03 55 / 0.06);
 }
 
 /* --- Menu: category heading accents ------------------------------- */
@@ -677,7 +682,7 @@ nav.scrolled {
 }
 
 #galeria figcaption {
-  border-top-color: oklch(0 0 0 / 0.04);
+  border-top-color: oklch(24% 0.03 55 / 0.04);
 }
 
 /* --- Reservas: panel + hours refinement --------------------------- */
@@ -690,7 +695,7 @@ nav.scrolled {
 }
 
 /* Single wash (no mix-blend-mode): accent radial only, alpha in color-mix.
-   Body text (muted #4B615E) on ground #F2F3EE = 5.94:1 (>=4.5) after change. */
+   Body text (muted #5d4a38) on ground #f7f1e5 = 7,46:1 (>=4.5). */
 #reservas::before {
   content: '';
   position: absolute;
@@ -709,7 +714,7 @@ nav.scrolled {
 }
 
 #reservas ul[class] li {
-  border-bottom-color: oklch(0 0 0 / 0.08);
+  border-bottom-color: oklch(24% 0.03 55 / 0.08);
 }
 
 /* --- Footer: top accent line -------------------------------------- */
@@ -857,7 +862,7 @@ nav a:not(.btn-square)::after {
 
 
   #galeria figure:hover {
-    border-color: oklch(0 0 0 / 0.06);
+    border-color: oklch(24% 0.03 55 / 0.06);
   }
 }
 
@@ -891,13 +896,13 @@ nav a:not(.btn-square)::after {
    completo desde el primer momento, también al llegar por ancla. */
 
 /* ===== Mejora x10 (2026-12-26) ===== */
-.demo-band{margin:0;padding:.45rem 1rem;text-align:center;font-size:.82rem;font-weight:600;letter-spacing:.02em;background:var(--color-ink);color:var(--color-ground)}
+.demo-band{margin:0;padding:.4rem 1rem;text-align:center;font-size:.8rem;font-weight:600;letter-spacing:.02em;background:var(--color-petrol);color:var(--color-ground)}
 .marea-kicker{letter-spacing:.28em;text-transform:uppercase;font-weight:700;font-size:.78rem;color:var(--color-accent)}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:84px}
 .mobile-action-bar{display:none}
 @media (max-width:1023px){
-  .mobile-action-bar{display:grid;grid-template-columns:1fr 1fr 1fr;position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--color-ink);box-shadow:0 -6px 24px rgba(24,52,58,.25)}
+  .mobile-action-bar{display:grid;grid-template-columns:1fr 1fr 1fr;position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--color-petrol);box-shadow:0 -6px 24px rgba(46,33,24,.28)}
   .mobile-action-bar a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--color-ground);font-weight:700;text-decoration:none}
   .mobile-action-bar a:first-child{background:var(--color-accent)}
 }
@@ -907,31 +912,31 @@ section[id]{scroll-margin-top:84px}
 }
 
 
-/* ===== Carta cálida + fotos encajadas (2026-12-26) =====
-   La carta pasa del verde salvia a marfil/arena cálido, a juego con el
-   atardecer del hero. Texto oscuro cálido y acentos terracota con
-   contraste WCAG: tinta #33261a sobre #f7f1e5 = 13,0:1; nota #5d4a38
-   = 7,5:1; precio terracota #9a4a2a = 5,5:1. */
+/* ===== Carta dentro de la paleta única (2026-12-26) =====
+   Superficie arena, tinta cálida y terracota; contraste WCAG AA:
+   tinta #2e2118 sobre arena #eadfc9 = 11,8:1; nota #5d4a38 = 6,35:1;
+   precio terracota #9a4a2a sobre arena = 4,69:1. Hover apenas
+   perceptible, como pidió Grethel. */
 #carta {
-  background-color: #f7f1e5;
+  background-color: var(--color-sand);
   background-image: radial-gradient(
     ellipse 58% 30% at 96% 18%,
-    color-mix(in oklab, #c98a5e 14%, transparent),
+    color-mix(in oklab, var(--color-accent) 10%, transparent),
     transparent 78%
   );
-  color: #33261a;
+  color: var(--color-ink);
 }
-#carta .market-row .dish-name { color: #33261a; }
-#carta .market-row .dish-price { color: #9a4a2a; }
-#carta .market-note { color: #5d4a38; }
-#carta .market-empty { color: #5d4a38; border-top-color: #e2d3ba; }
-#carta h3::after { background: #b65c38; }
+#carta .market-row .dish-name { color: var(--color-ink); }
+#carta .market-row .dish-price { color: var(--color-accent); }
+#carta .market-note { color: var(--color-muted); }
+#carta .market-empty { color: var(--color-muted); border-top-color: color-mix(in oklab, var(--color-accent) 30%, transparent); }
+#carta h3::after { background: var(--color-accent); }
 #carta .market-item {
-  border-bottom: 1px solid color-mix(in oklab, #c98a5e 28%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-accent) 22%, transparent);
 }
 #carta .market-item:hover,
 #carta .market-item:focus-within {
-  background-color: color-mix(in oklab, #b65c38 6%, transparent);
+  background-color: color-mix(in oklab, var(--color-accent) 6%, transparent);
 }
 
 /* Fotos de comida: cada foto ocupa exactamente su celda, sin huecos,
@@ -943,7 +948,7 @@ section[id]{scroll-margin-top:84px}
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: #f3ead9;
+  background: var(--color-sand);
 }
 #galeria .gallery-img {
   position: absolute;

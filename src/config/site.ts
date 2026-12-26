@@ -125,12 +125,12 @@ export const siteConfig: SiteConfig = SiteConfigSchema.parse({
   theme: {
     mode: "light",
     colors: {
-      ground: "#F2F3EE",
-      groundAlt: "#E6EBE6",
-      ink: "#18343A",
-      accent: "#1A6F70",
-      secondary: "#53706C",
-      muted: "#4B615E",
+      ground: "#f7f1e5",
+      groundAlt: "#eadfc9",
+      ink: "#2e2118",
+      accent: "#9a4a2a",
+      secondary: "#173f3a",
+      muted: "#5d4a38",
     },
     fonts: {
       display: "Newsreader",

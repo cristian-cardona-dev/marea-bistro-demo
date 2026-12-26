@@ -66,12 +66,12 @@ export default function DishSelector({ dishes }: Props) {
     <div className="max-w-2xl mx-auto">
       {/* Dish selector buttons */}
       <div className="flex flex-wrap gap-2 justify-center mb-6">
-        {/* chip: unselected ink #18343A on ground #F2F3EE = 11.83:1; border ink@60% = 4.90:1 (>=3:1 UI); selected accent #1A6F70 on ground #F2F3EE = 5.30:1 */}
+        {/* chip: tinta #2e2118 sobre marfil = 13,86:1; seleccionado terracota #9a4a2a con texto marfil = 5,51:1 */}
         {dishes.map((dish) => (
           <button
             key={dish.name}
             onClick={() => handleSelect(dish)}
-            className={`min-h-[44px] min-w-[44px] px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${selected?.name === dish.name ? 'bg-[#9a4a2a] text-white shadow-lg scale-105 border border-[#9a4a2a]' : 'bg-white/70 text-[#33261a] hover:bg-[#f3ead9] border border-[#c98a5e]/60'}`}
+            className={`min-h-[44px] min-w-[44px] px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${selected?.name === dish.name ? 'bg-accent text-ground shadow-lg scale-105 border border-accent' : 'bg-card/80 text-ink hover:bg-ground border border-accent/40'}`}
             aria-pressed={selected?.name === dish.name}
           >
             {dish.name}
@@ -81,7 +81,7 @@ export default function DishSelector({ dishes }: Props) {
 
       {/* Selected dish detail */}
       {selected && (
-        <div className="bg-[#fffaf0] p-5 md:p-8 border border-[#e2d3ba] rounded-lg shadow-sm">
+        <div className="bg-card p-5 md:p-8 border border-accent/25 rounded-lg shadow-sm">
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
             {currSrc && (
               <div className={styles.stage}>
@@ -105,7 +105,7 @@ export default function DishSelector({ dishes }: Props) {
               </p>
               {/* description and price retain the high-contrast ink token on the ground-alt surface. */}
               <p className="text-ink text-sm mb-3">{selected.description}</p>
-              <p className="text-[#9a4a2a] font-bold text-lg mb-4">
+              <p className="text-accent font-bold text-lg mb-4">
                 {selected.price.toLocaleString('es-ES',{style:'currency',currency:'EUR'})}
               </p>
 
