@@ -1351,3 +1351,20 @@ nav a:not(.btn-square)::after {
 
 
 
+
+
+/* ===== Mejora x10 (2026-12-26) ===== */
+.demo-band{margin:0;padding:.45rem 1rem;text-align:center;font-size:.82rem;font-weight:600;letter-spacing:.02em;background:var(--color-ink);color:var(--color-ground)}
+.marea-kicker{letter-spacing:.28em;text-transform:uppercase;font-weight:700;font-size:.78rem;color:var(--color-accent)}
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:84px}
+.mobile-action-bar{display:none}
+@media (max-width:1023px){
+  .mobile-action-bar{display:grid;grid-template-columns:1fr 1fr 1fr;position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--color-ink);box-shadow:0 -6px 24px rgba(24,52,58,.25)}
+  .mobile-action-bar a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--color-ground);font-weight:700;text-decoration:none}
+  .mobile-action-bar a:first-child{background:var(--color-accent)}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  #hero [data-parallax]{transform:none !important}
+}

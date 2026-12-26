@@ -1,12 +1,7 @@
 ---
-// src/components/Menu.astro
-// Editorial typographic menu with integrated photography interludes: asymmetric
-// two-column composition on desktop (sticky intro column + chaptered list).
-// Photography interludes punctuate categories with relevant Mediterranean imagery.
-// Every <ul>'s direct child is an <li> wrapping exactly one .market-row
-// (name + price) and one .market-note. No initial hidden states.
+// La carta: destacados, menú del día de ejemplo y categorías con precios
+// en formato español, alérgenos y opciones dietéticas señaladas.
 import { siteConfig } from '../config/site';
-import creditsData from '../../public/images/credits.json';
 import DishSelector from './DishSelector.tsx';
 import { getImage } from 'astro:assets';
 import paellaImg from '../assets/dishes/paella-de-marisco.png';
@@ -14,208 +9,72 @@ import lubinaImg from '../assets/dishes/lubina-a-la-brasa.png';
 import pulpoImg from '../assets/dishes/ensalada-de-pulpo.png';
 import cremaImg from '../assets/dishes/crema-catalana.png';
 
-const { menu, images } = siteConfig;
+const { menu } = siteConfig;
+const fmt = (n: number) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 
-// Featured interactive dishes (illustrative AI-generated photography, horizontal native aspect kept).
-// Matches siteConfig menu items by name/description/price; the config menu object is unchanged.
-const dishImageModules: Record<string, typeof paellaImg> = {
-  'Paella de marisco': paellaImg,
-  'Lubina a la brasa': lubinaImg,
-  'Ensalada de pulpo': pulpoImg,
-  'Crema catalana': cremaImg,
-};
-
-const featuredDishes = [
-  {
-    name: 'Paella de marisco',
-    description: 'Arroz bomba, gamba, mejillón, sepia, azafrán (mín. 2 pers.)',
-    price: 22,
-    image: paellaImg.src,
-  },
-  {
-    name: 'Lubina a la brasa',
-    description: 'Lubina salvaje, verduras de temporada, salsa de limón',
-    price: 24,
-    image: lubinaImg.src,
-  },
-  {
-    name: 'Ensalada de pulpo',
-    description: 'Pulpo a la gallega, patata confitada, pimentón, aceite',
-    price: 14,
-    image: pulpoImg.src,
-  },
-  {
-    name: 'Crema catalana',
-    description: 'Clásica, con azúcar quemado',
-    price: 7,
-    image: cremaImg.src,
-  },
+const featured = [
+  { name: 'Paella de marisco', description: 'Arroz bomba, gamba, mejillón, sepia y azafrán · precio por persona', price: 22, mod: paellaImg },
+  { name: 'Lubina a la brasa', description: 'Lubina, verduras de temporada y salsa de limón', price: 24, mod: lubinaImg },
+  { name: 'Ensalada de pulpo', description: 'Pulpo, patata confitada y pimentón', price: 14, mod: pulpoImg },
+  { name: 'Crema catalana', description: 'Clásica, con azúcar quemado', price: 7, mod: cremaImg },
 ];
-
 const dishSizes = '(max-width: 767px) 100vw, 40vw';
-const featuredDishData = await Promise.all(
-  featuredDishes.map(async (dish) => {
-    const mod = dishImageModules[dish.name];
-    const generated = await getImage({
-      src: mod,
-      widths: [480, 768, 1080],
-      sizes: dishSizes,
-      format: 'webp',
-    });
-    return {
-      ...dish,
-      imageSrc: generated.src,
-      imageSrcset: generated.srcSet?.attribute ?? generated.src ?? dish.image,
-      imageSizes: dishSizes,
-      imageWidth: mod.width,
-      imageHeight: mod.height,
-    };
-  }),
-);
-
-const credits = creditsData as unknown as Array<Record<string, string | null>>;
-const creditByFile = Object.fromEntries(credits.map((c) => [c.file, c]));
-
-const ingredientsCredit = creditByFile['/images/fresh-ingredients-slate.jpg'] ?? null;
-const ingredientsAlt = ingredientsCredit
-  ? `Imagen de archivo: ${ingredientsCredit.title}. No muestra el local ni los platos de Marea.`
-  : 'Imagen ilustrativa de archivo. No muestra el local ni los platos de Marea.';
-const ingredientsWidth = Number(ingredientsCredit?.width ?? 7008) || 7008;
-const ingredientsHeight = Number(ingredientsCredit?.height ?? 4672) || 4672;
-
-function buildSrcset(credit: Record<string, string | null> | null): string {
-  const c = credit as any;
-  if (!c?.localVariants) return '';
-  const parts: string[] = [];
-  for (const [, variant] of Object.entries(c.localVariants)) {
-    const v = variant as any;
-    const w = v.width;
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    parts.push(`${base}/images/${v.file} ${w}w`);
-  }
-  return parts.join(', ');
-}
-
-const ingredientsSrcset = buildSrcset(ingredientsCredit);
-const ingredientsSizes = '(max-width: 639px) 100vw, (max-width: 1023px) 100vw, 100vw';
+const featuredDishData = await Promise.all(featured.map(async (dish) => {
+  const g = await getImage({ src: dish.mod, widths: [480, 768, 1080], sizes: dishSizes, format: 'webp' });
+  return { name: dish.name, description: dish.description, price: dish.price, image: dish.mod.src,
+    imageSrc: g.src, imageSrcset: g.srcSet?.attribute ?? g.src, imageSizes: dishSizes,
+    imageWidth: dish.mod.width, imageHeight: dish.mod.height };
+}));
 ---
-
-<section
-  id="carta"
-  data-sample-claim
-  data-motion="section"
-  class="bg-secondary px-5 sm:px-8 py-20 md:py-28"
->
-  <div class="mx-auto max-w-[1400px] grid gap-14 lg:grid-cols-12 lg:gap-16">
+<section id="carta" data-sample-claim data-motion="section" class="bg-secondary px-5 sm:px-8 py-16 md:py-24">
+  <div class="mx-auto max-w-[1400px] grid gap-12 lg:grid-cols-12 lg:gap-16">
     <header class="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
-      <h2 class="font-display font-bold text-ground leading-[0.95] text-[clamp(2.75rem,6vw,4.5rem)]">
-        La carta
-      </h2>
-      <p class="mt-5 text-lg text-ground max-w-[34ch]">
-        Del mar a la mesa, plato a plato. Arroces de mar, pescado a la brasa y vinos del Mediterráneo.
-      </p>
-      <p class="mt-6 text-sm text-ground max-w-[42ch]">
-        Platos y precios de ejemplo; Marea es un restaurante ficticio de demostración.
-      </p>
+      <h2 class="font-display font-bold text-ground leading-[0.95] text-[clamp(2.75rem,6vw,4.5rem)]">La carta</h2>
+      <p class="mt-5 text-lg text-ground max-w-[34ch]">Del mar a la mesa: arroces, pescado a la brasa y vinos del Mediterráneo por copa.</p>
+      <div class="mt-8 border border-ground/40 rounded-lg p-5 text-ground">
+        <h3 class="font-display font-bold text-xl">Menú del día · ejemplo</h3>
+        <p class="mt-2 text-ground/95">Entrante + arroz o pescado + postre o café, con una bebida.</p>
+        <p class="mt-2 font-semibold">18,50 € · martes a viernes, comidas</p>
+      </div>
+      <p class="mt-6 text-sm text-ground/90 max-w-[42ch]">Alérgenos indicados en cada plato. Pregúntanos por opciones sin gluten y vegetarianas.</p>
     </header>
 
-    <div class="lg:col-span-8 flex flex-col gap-16 md:gap-20">
-      {/* Interactive featured dishes selector */}
-      <section
-        data-motion="section"
-        aria-labelledby="featured-dishes-heading"
-        class="featured-dishes"
-      >
-        <h3
-          id="featured-dishes-heading"
-          class="font-display font-bold text-ground text-[clamp(1.5rem,3vw,2.25rem)] mb-6"
-        >
-          Platos destacados
-        </h3>
-        <p class="text-sm text-ground mb-6 max-w-[42ch]">
-          Fotografías ilustrativas generadas por IA para platos de ejemplo. Marea es un restaurante ficticio de demostración.
-        </p>
-        {/* Every dish carries its own generated srcset/sizes/dimensions, so no
-            component-level fallback is passed: a dish missing them must fail
-            visibly instead of silently borrowing another dish's assets. */}
+    <div class="lg:col-span-8 flex flex-col gap-14">
+      <section aria-labelledby="featured-dishes-heading" class="featured-dishes">
+        <h3 id="featured-dishes-heading" class="font-display font-bold text-ground text-[clamp(1.5rem,3vw,2.25rem)] mb-6">Platos destacados</h3>
         <DishSelector client:visible dishes={featuredDishData} />
       </section>
 
-      {menu.categories.map((category, catIndex) => (
-        <section data-motion="section" aria-labelledby={`cat-${category.id}`}>
-          <h3
-            id={`cat-${category.id}`}
-            class="font-display font-bold text-ground text-[clamp(1.5rem,3vw,2.25rem)] mb-6"
-          >
-            {category.name}
-          </h3>
-
-          {category.items.length > 0 ? (
-            <ul class="mt-2 list-none p-0 m-0">
-              {category.items.map((item) => (
-                <li class="market-item py-5 first:pt-0" data-motion="dish" tabindex="0">
-                  <div class="market-row items-baseline gap-4">
-                    <h4 class="dish-name text-lg md:text-xl">{item.name}</h4>
-                    <span class="dish-price whitespace-nowrap">{item.price}{menu.currency}</span>
-                  </div>
-                  <p class="market-note">{item.description}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="market-empty mt-6">No disponible esta temporada.</p>
-          )}
-
-          {/* Photographic interlude after Entrantes only (first category) */}
-          {catIndex === 0 && catIndex < menu.categories.length - 1 && (
-            <figure class="mt-12 -mx-5 sm:-mx-8 mx-auto max-w-[1400px]" data-motion="section">
-              <div class="overflow-hidden rounded-lg bg-ink/5 aspect-[3/2] lg:aspect-[4/3]">
-                <img
-                  src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/fresh-ingredients-slate.jpg`}
-                  srcset={ingredientsSrcset}
-                  sizes={ingredientsSizes}
-                  alt={ingredientsAlt}
-                  width={ingredientsWidth}
-                  height={ingredientsHeight}
-                  loading="lazy"
-                  class="gallery-img h-full w-full object-cover object-center"
-                />
-              </div>
-              <figcaption class="mt-3 text-sm leading-relaxed text-ground max-w-[30ch]">
-                {ingredientsCredit ? (
-                  <>
-                    <span class="text-ground font-medium">{ingredientsCredit.title}</span>. Foto:{' '}
-                    <span class="font-medium">{ingredientsCredit.creator}</span>{ingredientsCredit.license ? `, ${ingredientsCredit.license}` : ''}, vía {ingredientsCredit.via}.{' '}
-                    {ingredientsCredit.page && (
-                      <a
-                        href={ingredientsCredit.page}
-                        target="_blank"
-                        rel="noopener"
-                        class="gallery-credit-link underline underline-offset-2"
-                      >
-                        fuente
-                      </a>
-                    )}
-                    {ingredientsCredit.page && ingredientsCredit.licenseUrl && ' · '}
-                    {ingredientsCredit.licenseUrl && (
-                      <a
-                        href={ingredientsCredit.licenseUrl}
-                        target="_blank"
-                        rel="noopener"
-                        class="gallery-credit-link underline underline-offset-2"
-                      >
-                        licencia
-                      </a>
-                    )}
-                  </>
-                ) : (
-                  <span>Imagen ilustrativa de archivo. No muestra el local ni los platos de Marea.</span>
-                )}
-              </figcaption>
-            </figure>
-          )}
+      {menu.categories.map((category) => (
+        <section aria-labelledby={`cat-${category.id}`}>
+          <h3 id={`cat-${category.id}`} class="font-display font-bold text-ground text-[clamp(1.5rem,3vw,2.25rem)] mb-6">{category.name}</h3>
+          <ul class="mt-2 list-none p-0 m-0">
+            {category.items.map((item) => (
+              <li class="market-item py-5 first:pt-0" tabindex="0">
+                <div class="market-row items-baseline gap-4">
+                  <h4 class="dish-name text-lg md:text-xl">{item.name}</h4>
+                  <span class="dish-price whitespace-nowrap">{fmt(item.price)}</span>
+                </div>
+                <p class="market-note">
+                  {item.description}
+                  {item.note && <span class="block text-sm opacity-90">{item.note}</span>}
+                  {(item.dietary?.length || item.allergens?.length) && (
+                    <span class="block text-xs mt-1 opacity-85">
+                      {item.dietary?.join(' · ')}{item.dietary?.length && item.allergens?.length ? ' · ' : ''}
+                      {item.allergens?.length ? `Alérgenos: ${item.allergens.join(', ')}` : ''}
+                    </span>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
+
+      <div>
+        <p class="text-ground text-lg mb-4">¿Te ha entrado hambre?</p>
+        <a href="#reservas" class="btn-square">Reservar mesa</a>
+      </div>
     </div>
   </div>
 </section>

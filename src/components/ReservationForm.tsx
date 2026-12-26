@@ -1,7 +1,6 @@
-// src/components/ReservationForm.tsx
-// Honest demo reservation form: never confirms a booking, never claims an
-// email was sent. Falls back to mailto/WhatsApp only.
-import { useEffect, useRef, useState } from 'react';
+// Reserva demostrable: horarios alineados con la cocina, lunes cerrado,
+// domingo solo comidas y confirmación simulada clara. No envía datos reales.
+import { useMemo, useRef, useState } from 'react';
 
 interface Props {
   minParty: number;
@@ -11,290 +10,119 @@ interface Props {
   whatsappUrl?: string;
 }
 
-export default function ReservationForm({
-  minParty,
-  maxParty,
-  whatsappFallback,
-  emailFallback,
-  whatsappUrl,
-}: Props) {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    date: '',
-    time: '',
-    party: '2',
-    notes: '',
-  });
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+const slots = (from: number, to: number) => {
+  const out: string[] = [];
+  for (let m = from; m <= to; m += 30) out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  return out;
+};
+// Última reserva 30 min antes del cierre de cocina.
+function timesFor(dateStr: string): { times: string[]; closed: boolean; note: string } {
+  if (!dateStr) return { times: [...slots(13 * 60, 15 * 60 + 30), ...slots(20 * 60, 23 * 60)], closed: false, note: 'Elige fecha para ver las horas de ese día.' };
+  const day = new Date(`${dateStr}T12:00:00`).getDay();
+  if (day === 1) return { times: [], closed: true, note: 'Los lunes cerramos. Elige otro día.' };
+  if (day === 0) return { times: slots(13 * 60, 16 * 60 + 30), closed: false, note: 'Domingo: solo comidas, 13:00–17:00.' };
+  if (day === 5 || day === 6) return { times: [...slots(13 * 60, 16 * 60), ...slots(20 * 60, 23 * 60 + 30)], closed: false, note: 'Viernes y sábado: comidas hasta 16:30 y cenas hasta 00:00.' };
+  return { times: [...slots(13 * 60, 15 * 60 + 30), ...slots(20 * 60, 23 * 60)], closed: false, note: 'Comidas 13:00–16:00 · cenas 20:00–23:30.' };
+}
+
+export default function ReservationForm({ minParty, maxParty, whatsappFallback, emailFallback, whatsappUrl }: Props) {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', date: '', time: '', party: '2', notes: '' });
+  const [status, setStatus] = useState<'idle' | 'done'>('idle');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const successHeadingRef = useRef<HTMLHeadingElement>(null);
-  const submitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const { times, closed, note } = useMemo(() => timesFor(form.date), [form.date]);
+  const today = new Date(); const max = new Date(); max.setDate(max.getDate() + 30);
+  const iso = (d: Date) => d.toISOString().split('T')[0];
 
-  // Prepared-success is announced: the panel is a polite live region and
-  // focus moves to its heading (safe focus transfer), so keyboard and screen
-  // reader users are told the demo request was prepared without being
-  // dropped after the form is replaced.
-  useEffect(() => {
-    if (status === 'success') successHeadingRef.current?.focus();
-  }, [status]);
-
-  // Clear any pending submit timeout on unmount to avoid setState-after-unmount.
-  useEffect(() => {
-    return () => {
-      if (submitTimeoutRef.current) {
-        clearTimeout(submitTimeoutRef.current);
-        submitTimeoutRef.current = null;
-      }
-    };
-  }, []);
-
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Nombre requerido';
-    if (!form.email.trim() || !form.email.includes('@')) e.email = 'Email válido requerido';
-    if (!form.phone.trim()) e.phone = 'Teléfono requerido';
-    if (!form.date) e.date = 'Fecha requerida';
-    if (!form.time) e.time = 'Hora requerida';
-    const party = parseInt(form.party);
-    if (isNaN(party) || party < minParty || party > maxParty)
-      e.party = `Entre ${minParty} y ${maxParty} personas`;
-    return e;
+  const set = (field: string, value: string) => {
+    setForm((p) => ({ ...p, [field]: value, ...(field === 'date' ? { time: '' } : {}) }));
+    setErrors((p) => { const n = { ...p }; delete n[field]; return n; });
   };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const errs = validate();
+    const errs: Record<string, string> = {};
+    if (!form.name.trim()) errs.name = 'Nombre requerido';
+    if (!form.email.includes('@')) errs.email = 'Email válido requerido';
+    if (!form.phone.trim()) errs.phone = 'Teléfono requerido';
+    if (!form.date) errs.date = 'Fecha requerida';
+    if (closed) errs.date = 'Los lunes cerramos';
+    if (!form.time) errs.time = 'Hora requerida';
     setErrors(errs);
-    if (Object.keys(errs).length > 0) return;
-
-    setStatus('submitting');
-    // Demo: never actually submits. After a short pause, shows a
-    // prepared-request message (never "confirmed", never "email sent").
-    submitTimeoutRef.current = setTimeout(() => {
-      submitTimeoutRef.current = null;
-      setStatus('success');
-    }, 800);
+    if (Object.keys(errs).length) return;
+    setStatus('done');
+    setTimeout(() => headingRef.current?.focus(), 50);
   };
+  const mailto = `mailto:${emailFallback}?subject=${encodeURIComponent('Solicitud de reserva — demostración Marea')}&body=${encodeURIComponent(`Hola, quiero solicitar una mesa para ${form.party} personas el ${form.date} a las ${form.time}. Nombre: ${form.name}. Notas: ${form.notes}. (Mensaje de demostración: esta web no lo envía automáticamente. Tú decides si enviar este mensaje.)`)}`;
+  const inputCls = (err?: string) => `w-full px-4 py-3 rounded-xl bg-ground border text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent ${err ? 'border-red-700' : 'border-ink/25'}`;
 
-  const handleChange = (field: string, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
-    }
-  };
-
-  // Generate time slots
-  const timeSlots: string[] = [];
-  for (let h = 13; h <= 16; h++) {
-    for (let m = 0; m < 60; m += 30) {
-      if (h === 16 && m > 0) break;
-      timeSlots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-    }
-  }
-  for (let h = 20; h <= 23; h++) {
-    for (let m = 0; m < 60; m += 30) {
-      if (h === 23 && m > 30) break;
-      timeSlots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-    }
-  }
-
-  if (status === 'success') {
+  if (status === 'done') {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="bg-ground-alt rounded-2xl p-8 border border-ink/20 text-left"
-      >
-        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-accent/15 flex items-center justify-center">
-          <svg className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
+      <div role="status" aria-live="polite" className="bg-ground-alt rounded-2xl p-8 border border-ink/20">
+        <h3 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold text-ink mb-2">Así se vería tu confirmación</h3>
+        <p className="text-ink">Mesa para {form.party} personas el {form.date} a las {form.time}, a nombre de {form.name}.</p>
+        <p className="text-muted mt-2">En la web real recibirías confirmación inmediata por email o WhatsApp, con recordatorio y opción de cancelar. Aquí es una simulación de la demo: no se ha enviado ningún dato.</p>
+        <div className="mt-6 flex flex-wrap gap-4 items-center">
+          <a href={mailto} className="btn-square">Solicitar reserva por email</a>
+          <button type="button" onClick={() => setStatus('idle')} className="min-h-[44px] text-accent font-medium underline underline-offset-4">Modificar la solicitud</button>
         </div>
-        <h3
-          ref={successHeadingRef}
-          tabIndex={-1}
-          className="font-display text-2xl font-bold text-ink mb-2"
-        >
-          Solicitud de reserva preparada
-        </h3>
-        <p className="text-muted mb-2">
-          Mesa para {form.party} personas el {form.date} a las {form.time}.
-        </p>
-        <p className="text-xs text-muted mb-6">
-          (Demo: ninguna reserva se confirma realmente y no se envía ningún dato. En producción, conecta un backend.)
-        </p>
-        <button
-          onClick={() => {
-            setStatus('idle');
-            setForm({ name: '', email: '', phone: '', date: '', time: '', party: '2', notes: '' });
-          }}
-          className="mt-4 min-h-[44px] px-4 py-3 text-accent hover:text-accent/80 text-sm font-medium transition-colors underline underline-offset-4"
-        >
-          Hacer otra solicitud
-        </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-ground-alt p-6 md:p-8 border border-ink/15" noValidate>
+    <form onSubmit={submit} className="bg-ground-alt p-6 md:p-8 border border-ink/15 rounded-2xl" noValidate>
       <div className="grid md:grid-cols-2 gap-4 mb-4">
         <div>
-          <label htmlFor="res-name" className="block text-sm text-ink mb-1">
-            Nombre *
-          </label>
-          <input
-            id="res-name"
-            type="text"
-            value={form.name}
-            onChange={(e) => handleChange('name', e.target.value)}
-            className={`w-full px-4 py-3 rounded-xl bg-ground border text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${errors.name ? 'border-red-700' : 'border-ink/25'}`}
-            placeholder="Tu nombre"
-            aria-describedby={errors.name ? 'res-name-error' : undefined}
-            aria-invalid={!!errors.name}
-          />
-          {errors.name && <p id="res-name-error" className="text-red-700 text-xs mt-1 font-medium">{errors.name}</p>}
+          <label htmlFor="res-name" className="block text-sm text-ink mb-1">Nombre *</label>
+          <input id="res-name" value={form.name} onChange={(e) => set('name', e.target.value)} className={inputCls(errors.name)} placeholder="Tu nombre" autoComplete="name" />
+          {errors.name && <p className="text-red-700 text-xs mt-1 font-medium">{errors.name}</p>}
         </div>
         <div>
-          <label htmlFor="res-email" className="block text-sm text-ink mb-1">
-            Email *
-          </label>
-          <input
-            id="res-email"
-            type="email"
-            value={form.email}
-            onChange={(e) => handleChange('email', e.target.value)}
-            className={`w-full px-4 py-3 rounded-xl bg-ground border text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${errors.email ? 'border-red-700' : 'border-ink/25'}`}
-            placeholder="tu@email.com"
-            aria-describedby={errors.email ? 'res-email-error' : undefined}
-            aria-invalid={!!errors.email}
-          />
-          {errors.email && <p id="res-email-error" className="text-red-700 text-xs mt-1 font-medium">{errors.email}</p>}
+          <label htmlFor="res-email" className="block text-sm text-ink mb-1">Email *</label>
+          <input id="res-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={inputCls(errors.email)} placeholder="tu@email.com" autoComplete="email" />
+          {errors.email && <p className="text-red-700 text-xs mt-1 font-medium">{errors.email}</p>}
         </div>
         <div>
-          <label htmlFor="res-phone" className="block text-sm text-ink mb-1">
-            Teléfono *
-          </label>
-          <input
-            id="res-phone"
-            type="tel"
-            value={form.phone}
-            onChange={(e) => handleChange('phone', e.target.value)}
-            className={`w-full px-4 py-3 rounded-xl bg-ground border text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${errors.phone ? 'border-red-700' : 'border-ink/25'}`}
-            placeholder="+34 600 000 000"
-            aria-describedby={errors.phone ? 'res-phone-error' : undefined}
-            aria-invalid={!!errors.phone}
-          />
-          {errors.phone && <p id="res-phone-error" className="text-red-700 text-xs mt-1 font-medium">{errors.phone}</p>}
+          <label htmlFor="res-phone" className="block text-sm text-ink mb-1">Teléfono *</label>
+          <input id="res-phone" type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} className={inputCls(errors.phone)} placeholder="+34 600 000 000" autoComplete="tel" />
+          {errors.phone && <p className="text-red-700 text-xs mt-1 font-medium">{errors.phone}</p>}
         </div>
         <div>
-          <label htmlFor="res-party" className="block text-sm text-ink mb-1">
-            Personas *
-          </label>
-          <select
-            id="res-party"
-            value={form.party}
-            onChange={(e) => handleChange('party', e.target.value)}
-            className={`w-full px-4 py-3 rounded-xl bg-ground border text-ink focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${errors.party ? 'border-red-700' : 'border-ink/25'}`}
-            aria-describedby={errors.party ? 'res-party-error' : undefined}
-            aria-invalid={!!errors.party}
-          >
+          <label htmlFor="res-party" className="block text-sm text-ink mb-1">Personas *</label>
+          <select id="res-party" value={form.party} onChange={(e) => set('party', e.target.value)} className={inputCls()}>
             {Array.from({ length: maxParty - minParty + 1 }, (_, i) => minParty + i).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? 'persona' : 'personas'}
-              </option>
+              <option key={n} value={n}>{n} {n === 1 ? 'persona' : 'personas'}</option>
             ))}
+            <option value="grupo">Grupo de más de 8 / evento</option>
           </select>
-          {errors.party && <p id="res-party-error" className="text-red-700 text-xs mt-1 font-medium">{errors.party}</p>}
+          {form.party === 'grupo' && <p className="text-sm text-muted mt-1">Para grupos y eventos te contactamos para cerrar menú y horario.</p>}
         </div>
         <div>
-          <label htmlFor="res-date" className="block text-sm text-ink mb-1">
-            Fecha *
-          </label>
-          <input
-            id="res-date"
-            type="date"
-            value={form.date}
-            onChange={(e) => handleChange('date', e.target.value)}
-            className={`w-full px-4 py-3 rounded-xl bg-ground border text-ink focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${errors.date ? 'border-red-700' : 'border-ink/25'}`}
-            aria-describedby={errors.date ? 'res-date-error' : undefined}
-            aria-invalid={!!errors.date}
-            min={new Date().toISOString().split('T')[0]}
-          />
-          {errors.date && <p id="res-date-error" className="text-red-700 text-xs mt-1 font-medium">{errors.date}</p>}
+          <label htmlFor="res-date" className="block text-sm text-ink mb-1">Fecha *</label>
+          <input id="res-date" type="date" value={form.date} min={iso(today)} max={iso(max)} onChange={(e) => set('date', e.target.value)} className={inputCls(errors.date)} />
+          {errors.date && <p className="text-red-700 text-xs mt-1 font-medium">{errors.date}</p>}
         </div>
         <div>
-          <label htmlFor="res-time" className="block text-sm text-ink mb-1">
-            Hora *
-          </label>
-          <select
-            id="res-time"
-            value={form.time}
-            onChange={(e) => handleChange('time', e.target.value)}
-            className={`w-full px-4 py-3 rounded-xl bg-ground border text-ink focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${errors.time ? 'border-red-700' : 'border-ink/25'}`}
-            aria-describedby={errors.time ? 'res-time-error' : undefined}
-            aria-invalid={!!errors.time}
-          >
-            <option value="">Selecciona hora</option>
-            {timeSlots.map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
+          <label htmlFor="res-time" className="block text-sm text-ink mb-1">Hora *</label>
+          <select id="res-time" value={form.time} disabled={closed} onChange={(e) => set('time', e.target.value)} className={inputCls(errors.time)}>
+            <option value="">{closed ? 'Cerrado los lunes' : 'Selecciona hora'}</option>
+            {times.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          {errors.time && <p id="res-time-error" className="text-red-700 text-xs mt-1 font-medium">{errors.time}</p>}
+          <p className="text-xs text-muted mt-1">{note}</p>
+          {errors.time && <p className="text-red-700 text-xs mt-1 font-medium">{errors.time}</p>}
         </div>
       </div>
-
       <div className="mb-6">
-        <label htmlFor="res-notes" className="block text-sm text-ink mb-1">
-          Notas (alergias, celebración, etc.)
-        </label>
-        <textarea
-          id="res-notes"
-          value={form.notes}
-          onChange={(e) => handleChange('notes', e.target.value)}
-          rows={3}
-          className="w-full px-4 py-3 rounded-xl bg-ground border border-ink/25 text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all resize-none"
-          placeholder="¿Alguna petición especial?"
-        />
+        <label htmlFor="res-notes" className="block text-sm text-ink mb-1">Notas (alergias, celebración, terraza…)</label>
+        <textarea id="res-notes" value={form.notes} onChange={(e) => set('notes', e.target.value)} rows={3} className={`${inputCls()} resize-none`} placeholder="¿Alguna petición especial?" />
       </div>
-
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="w-full bg-accent text-ground font-semibold py-4 rounded-xl text-lg transition-all disabled:bg-muted disabled:text-ground disabled:opacity-100 disabled:cursor-not-allowed"
-      >
-        {status === 'submitting' ? 'Enviando solicitud...' : 'Enviar solicitud de reserva'}
-      </button>
-
-      <div className="mt-6 pt-6 border-t border-ink/15 text-center space-y-2">
+      <button type="submit" className="w-full bg-accent text-ground font-semibold py-4 rounded-xl text-lg min-h-[44px]">Ver cómo quedaría mi reserva</button>
+      <p className="text-sm text-muted mt-4">Cancelación gratuita de ejemplo hasta 3 horas antes. En la demo no se envía ningún dato.</p>
+      <div className="mt-4 pt-4 border-t border-ink/15 text-center space-y-2">
         {whatsappFallback && whatsappUrl && (
-          <p className="text-sm text-muted">
-            ¿Prefieres WhatsApp?{' '}
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent font-medium underline underline-offset-4 hover:text-ink transition-colors"
-            >
-              Reservar por WhatsApp
-            </a>
-          </p>
+          <p className="text-sm text-muted">¿Prefieres WhatsApp? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-accent font-medium underline underline-offset-4">Reservar por WhatsApp</a></p>
         )}
-        <p className="text-sm text-muted">
-          O envíanos un email a{' '}
-          <a
-            href={`mailto:${emailFallback}`}
-            className="text-accent font-medium underline underline-offset-4 hover:text-ink transition-colors"
-          >
-            {emailFallback}
-          </a>
-        </p>
+        <p className="text-sm text-muted">O escríbenos a <a href={`mailto:${emailFallback}`} className="text-accent font-medium underline underline-offset-4">{emailFallback}</a></p>
       </div>
     </form>
   );

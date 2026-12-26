@@ -1,189 +1,42 @@
 ---
-// src/components/Gallery.astro
-// Asymmetric light archive gallery — five images: three user-supplied
-// (rocky cove, wine/table setting, citrus/olives) and two Pexels-credited
-// archive photographs (gourmet grilled octopus, Italian market stall);
-// composed as an offset two-column collage.
-// Marea is fictional: neither photograph is presented as the venue,
-// dishes, the staff, the suppliers or the history of Marea.
-// Attribution: Pexels credits for marea-octopus-elegant.jpg and
-// mediterranean-market-stall.jpg are preserved from public/images/credits.json;
-// user-supplied images have User-supplied credit records.
-// Motion hooks retained: data-motion="section" on the section and the
-// #galeria figure reveal selector used by src/scripts/marea-motion.ts, plus
-// the global .gallery-img / .gallery-credit-link classes.
-// The section styles live in src/styles/sections-story-gallery.css, imported
-// once from src/pages/index.astro.
+// Galería apetecible y coherente: mesa, producto y platos de la carta.
 import { Image } from 'astro:assets';
-import octopusPhoto from '../assets/user-supplied/gallery-cala.png';
-import marketPhoto from '../assets/user-supplied/gallery-mesa-vino.png';
-import mareaOctopus from '../assets/gallery/marea-octopus-elegant.jpg';
-import marketStall from '../assets/gallery/mediterranean-market-stall.jpg';
+import mesaVino from '../assets/user-supplied/gallery-mesa-vino.png';
 import citricos from '../assets/user-supplied/gallery-citricos-olivas.png';
+import pulpo from '../assets/gallery/marea-octopus-elegant.jpg';
+import paella from '../assets/dishes/paella-de-marisco.png';
+import lubina from '../assets/dishes/lubina-a-la-brasa.png';
 
 const gallery = [
-  {
-    id: 'cala',
-    layout: 'lead',
-    src: octopusPhoto,
-    alt: 'Acantilado rocoso. No muestra el local ni los platos de Marea.',
-    widths: [420, 640, 900, 1280],
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 58vw, 44vw',
-    credit: {
-      title: 'Acantilado rocoso',
-      creator: null,
-      license: null,
-      licenseUrl: null,
-      page: null,
-      via: null,
-    },
-  },
-  {
-    id: 'mercado',
-    layout: 'pair',
-    src: marketPhoto,
-    alt: 'Mesa con vino y elementos de decoración. No muestra el local, los platos ni los proveedores de Marea.',
-    widths: [320, 480, 640, 840],
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 34vw, 24vw',
-    credit: {
-      title: 'Mesa con vino',
-      creator: null,
-      license: null,
-      licenseUrl: null,
-      page: null,
-      via: null,
-    },
-  },
-  {
-    id: 'citricos',
-    layout: 'pair',
-    src: citricos,
-    alt: 'Frutas y cítricos frescos en un plato de cerámica. No muestra el local ni los platos de Marea.',
-    widths: [420, 640, 900, 1200],
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 44vw, 36vw',
-    credit: {
-      title: 'Cítricos y olivas',
-      creator: null,
-      license: null,
-      licenseUrl: null,
-      page: null,
-      via: null,
-    },
-  },
-  {
-    id: 'pulpo-elegant',
-    layout: 'small',
-    src: mareaOctopus,
-    alt: 'Pulpo a la parrilla en plato elegante. Contexto ilustrativo, no representa el local ni los platos de Marea.',
-    widths: [420, 640, 900, 1280],
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 58vw, 44vw',
-    credit: {
-      title: 'Pulpo a la parrilla en plato elegante',
-      creator: 'Deane Bayas',
-      license: 'Pexels License',
-      licenseUrl: 'https://www.pexels.com/license/',
-      page: 'https://www.pexels.com/photo/gourmet-grilled-octopus-on-elegant-plate-39452706/',
-      via: 'Pexels',
-    },
-  },
-  {
-    id: 'mercado-stall',
-    layout: 'small',
-    src: marketStall,
-    alt: 'Puesto de mercado italiano con fruta y verdura fresca. Contexto ilustrativo, no representa el local.',
-    widths: [320, 480, 640, 840],
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 34vw, 24vw',
-    credit: {
-      title: 'Puesto de mercado italiano con producto fresco',
-      creator: 'Paula Conde Sanchez',
-      license: 'Pexels License',
-      licenseUrl: 'https://www.pexels.com/license/',
-      page: 'https://www.pexels.com/photo/vibrant-italian-market-stall-with-fresh-produce-39139756/',
-      via: 'Pexels',
-    },
-  },
+  { src: paella, alt: 'Paella de marisco en paellera con gambas y mejillones', caption: 'Paella de marisco', credit: 'Foto ilustrativa de la demo' },
+  { src: mesaVino, alt: 'Mesa puesta con vino y decoración en una terraza', caption: 'La mesa, lista', credit: 'Foto ilustrativa de la demo' },
+  { src: lubina, alt: 'Lubina a la brasa con verduras de temporada', caption: 'Lubina a la brasa', credit: 'Foto ilustrativa de la demo' },
+  { src: citricos, alt: 'Cítricos y olivas frescas en un plato de cerámica', caption: 'Producto de temporada', credit: 'Foto ilustrativa de la demo' },
+  { src: pulpo, alt: 'Pulpo a la parrilla en un plato elegante', caption: 'Pulpo a la parrilla', credit: 'Foto: Deane Bayas · Pexels' },
 ];
 ---
-
-<section
-  id="galeria"
-  data-motion="section"
-  class="marea-gallery bg-ground-alt px-5 sm:px-8 py-20 md:py-28"
-  aria-labelledby="gallery-heading"
->
-  <div class="mx-auto max-w-[1400px] grid gap-12 lg:grid-cols-12 lg:gap-16 items-start">
-    <header class="lg:col-span-4 max-w-[42ch] lg:sticky lg:top-24 lg:self-start">
-      <p class="marea-kicker">Archivo</p>
-      <h2 id="gallery-heading" class="mt-3 font-display font-bold text-ink leading-[0.95] text-[clamp(2.5rem,6vw,4.5rem)]">
-        Archivo fotográfico
-      </h2>
-      <p class="mt-4 text-lg text-ink/80">
-        Cinco fotografías de archivo e ilustrativas: acantilado rocoso, mesa con vino, frutos cítricos y olivas, pulpo gourmet en plato elegante, y puesto de mercado italiano con productos frescos. Luz y textura de contexto, no un registro del local.
-      </p>
-      <p class="mt-4 text-sm text-ink/70">
-        No muestran el local, los platos, el equipo ni los proveedores de Marea. Marea es un
-        restaurante ficticio de demostración.
-      </p>
+<section id="galeria" data-motion="section" class="bg-ground-alt px-5 sm:px-8 py-16 md:py-24" aria-labelledby="gallery-heading">
+  <div class="mx-auto max-w-[1400px]">
+    <header class="max-w-[60ch]">
+      <p class="marea-kicker">Galería</p>
+      <h2 id="gallery-heading" class="mt-3 font-display font-bold text-ink leading-[0.95] text-[clamp(2.5rem,6vw,4rem)]">Así se ve Marea</h2>
+      <p class="mt-4 text-lg text-ink/80">Arroces, brasa y terraza: un vistazo a la mesa antes de sentarte.</p>
     </header>
-
-    <!-- A single responsive bento composition; every image remains in the
-         document flow so the phone layout does not hide content in a carousel. -->
-    <div class="lg:col-span-8 min-w-0">
-      <div class="marea-gallery__viewport min-w-0">
-        <div class="marea-gallery__collage">
-          {gallery.map((item) => (
-            <figure class={`marea-gallery__figure marea-gallery__figure--${item.layout}`}>
-              <div class="marea-gallery__frame">
-                <Image
-                  src={item.src}
-                  alt={item.alt}
-                  widths={item.widths}
-                  sizes={item.sizes}
-                  loading="lazy"
-                  decoding="async"
-                  class="gallery-img marea-gallery__img"
-                />
-              </div>
-              <figcaption class="marea-gallery__caption">
-                <span class="marea-gallery__title">{item.credit.title}</span>
-                {item.credit.creator || item.credit.via ? (
-                  <>
-                    <span class="font-medium">Foto: {item.credit.creator}</span>
-                    {item.credit.license ? `, ${item.credit.license}` : ''}, vía {item.credit.via}{' '}
-                    {item.credit.page && (
-                      <a
-                        href={item.credit.page}
-                        target="_blank"
-                        rel="noopener"
-                        class="gallery-credit-link underline underline-offset-2"
-                      >
-                        fuente
-                      </a>
-                    )}
-                    {item.credit.page && item.credit.licenseUrl && ' · '}
-                    {item.credit.licenseUrl && (
-                      <a
-                        href={item.credit.licenseUrl}
-                        target="_blank"
-                        rel="noopener"
-                        class="gallery-credit-link underline underline-offset-2"
-                      >
-                        licencia
-                      </a>
-                    )}
-                  </>
-                ) : (
-                  <span>Imagen suministrada para esta demostración</span>
-                )}
-                <span class="marea-gallery__note">
-                  Imagen de archivo: no representa el local, los platos, el equipo ni los proveedores de
-                  Marea.
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-      </div>
+    <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {gallery.map((item, i) => (
+        <figure class={`m-0 ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
+          <div class="overflow-hidden rounded-lg h-full">
+            <Image src={item.src} alt={item.alt} widths={[320, 480, 640, 900]} sizes={i === 0 ? '(max-width:1024px) 92vw, 46vw' : '(max-width:1024px) 46vw, 23vw'} loading="lazy" decoding="async" class={`gallery-img w-full object-cover hover:scale-[1.03] transition-transform duration-500 ${i === 0 ? 'h-full aspect-square lg:aspect-auto' : 'aspect-[4/3]'}`} />
+          </div>
+          <figcaption class="mt-2 text-sm text-ink">
+            <span class="font-medium">{item.caption}</span>
+            <span class="block text-xs text-muted">{item.credit}</span>
+          </figcaption>
+        </figure>
+      ))}
     </div>
-      </div>
+    <div class="mt-10">
+      <a href="#reservas" class="btn-square">Reservar mesa</a>
     </div>
+  </div>
 </section>

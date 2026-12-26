@@ -1,64 +1,53 @@
 ---
-// src/components/Location.astro
 import { siteConfig } from '../config/site';
-
-const { location, hours } = siteConfig;
+const { location, hours, social } = siteConfig;
+const fmtHours = (h: (typeof hours)[number]) =>
+  h.closed ? 'Cerrado' : h.open2 ? `${h.open}–${h.close} y ${h.open2}–${h.close2}` : `${h.open}–${h.close}`;
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${location.address}, ${location.city}`)}`;
 ---
-
-<section class="py-24 px-6" id="ubicacion">
-  <div class="max-w-7xl mx-auto">
-    <h2 class="font-display text-4xl md:text-5xl font-bold text-ink mb-4 text-center" data-reveal>
-      Ubicación
-    </h2>
-    <p class="text-ink text-center mb-12">
-      {location.address}, {location.city}
+<section class="py-16 md:py-24 px-5 sm:px-8 bg-ground" id="ubicacion">
+  <div class="max-w-[1400px] mx-auto">
+    <h2 class="font-display text-4xl md:text-5xl font-bold text-ink mb-4">Ubicación</h2>
+    <p class="text-ink/85 text-lg mb-10 max-w-[60ch]">
+      {location.address}, {location.city}. En pleno Ruzafa, a un paseo del Mercado de Ruzafa
+      y de la estación de metro de Xàtiva (ejemplo de cómo se contaría en tu web).
     </p>
-
     <div class="grid md:grid-cols-2 gap-8 items-start">
-      <!-- Map -->
-      <div class="overflow-hidden bg-ground-alt/30" data-reveal>
-        <iframe
-          src={location.mapEmbedUrl}
-          width="100%"
-          height="400"
-          style="border:0;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title={`Mapa de ${location.city}`}
-          class="w-full h-[400px] block"
-        ></iframe>
+      <div class="overflow-hidden rounded-lg">
+        <iframe src={location.mapEmbedUrl} width="100%" height="400" style="border:0" allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade" title={`Mapa: ${location.address}, ${location.city}`}
+          class="w-full h-[400px] block"></iframe>
       </div>
-
-      <!-- Info -->
-      <div class="space-y-6" data-reveal>
+      <div class="space-y-8">
         <div>
-          <h3 class="font-display text-xl font-bold text-ink mb-3">Horario</h3>
-          <div class="space-y-2">
+          <h3 class="font-display text-xl font-bold text-ink mb-3">Horario de cocina</h3>
+          <div>
             {hours.map((h) => (
-              <div class="flex justify-between items-center py-2 border-b border-muted/20" data-reveal>
+              <div class="flex justify-between gap-4 py-2 border-b border-muted/20">
                 <span class="text-ink font-medium">{h.day}</span>
-                <span class="text-muted">
-                  {h.closed ? 'Cerrado' : `${h.open}${h.open2 ? ` / ${h.open2}–${h.close2}` : ''} – ${h.close}${h.close2 ? ` / ${h.close2}` : ''}`}
-                </span>
+                <span class={h.closed ? 'text-red-800 font-medium' : 'text-muted'}>{fmtHours(h)}</span>
               </div>
             ))}
           </div>
         </div>
-
+        <div>
+          <h3 class="font-display text-xl font-bold text-ink mb-3">Cómo llegar</h3>
+          <ul class="text-muted space-y-1 list-none p-0">
+            <li>Metro: Xàtiva (líneas 3, 5 y 9), a unos 8 minutos a pie.</li>
+            <li>Parking público cercano en la zona de Ruzafa (ejemplo).</li>
+            <li>Bici: carril bici por la Gran Vía y aparcabicis en la calle.</li>
+          </ul>
+          <a href={directions} target="_blank" rel="noopener" class="btn-square-outline mt-4">Cómo llegar</a>
+        </div>
         <div>
           <h3 class="font-display text-xl font-bold text-ink mb-3">Contacto</h3>
           <div class="space-y-2 text-muted">
-            <p>
-              <span class="text-ink">Tel:</span>{' '}
-              <a href={`tel:${location.phone}`} class="hover:text-secondary transition-colors">{location.phone}</a>
-            </p>
-            <p>
-              <span class="text-ink">Email:</span>{' '}
-              <a href={`mailto:${location.email}`} class="hover:text-secondary transition-colors">{location.email}</a>
-            </p>
-            <p>
-              <span class="text-ink">Dirección:</span> {location.address}, {location.city}, {location.country}
+            <p><span class="text-ink">Teléfono:</span> <a href={`tel:${location.phone.replace(/\s/g, '')}`} class="underline underline-offset-2">{location.phone}</a></p>
+            <p><span class="text-ink">Email:</span> <a href={`mailto:${location.email}`} class="underline underline-offset-2">{location.email}</a></p>
+            <p><span class="text-ink">Redes del restaurante (ejemplo):</span>{' '}
+              {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" class="underline underline-offset-2">Instagram</a>}{' · '}
+              {social.tiktok && <a href={social.tiktok} target="_blank" rel="noopener" class="underline underline-offset-2">TikTok</a>}{' · '}
+              {social.facebook && <a href={social.facebook} target="_blank" rel="noopener" class="underline underline-offset-2">Facebook</a>}
             </p>
           </div>
         </div>

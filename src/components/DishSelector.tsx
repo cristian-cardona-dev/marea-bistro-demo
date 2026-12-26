@@ -129,7 +129,7 @@ export default function DishSelector({ dishes }: Props) {
               {/* description and price retain the high-contrast ink token on the ground-alt surface. */}
               <p className="text-ink text-sm mb-3">{selected.description}</p>
               <p className="text-ink font-bold text-lg mb-4">
-                {selected.price}€
+                {selected.price.toLocaleString('es-ES',{style:'currency',currency:'EUR'})}
               </p>
 
               {selected.ingredients && (

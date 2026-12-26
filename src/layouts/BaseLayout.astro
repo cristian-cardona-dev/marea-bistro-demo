@@ -3,11 +3,10 @@
 import '../styles/global.css';
 import { siteConfig } from '../config/site';
 
-const { seo, theme, brand, images } = siteConfig;
-const siteUrl = (seo.siteUrl || '').trim();
-const hasSiteUrl = siteUrl.length > 0;
+const { seo, theme, brand, images, location, hours, menu } = siteConfig;
+const siteUrl = (seo.siteUrl || 'https://cristian-cardona-dev.github.io/marea-bistro-demo/').replace(/\/?$/, '/');
+const ogImage = `${siteUrl}${images.ogImage.replace(/^\//, '')}`;
 
-// Fontsource imports (self-hosted) — Newsreader display + DM Sans body
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/600.css';
 import '@fontsource/newsreader/700.css';
@@ -16,12 +15,59 @@ import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/600.css';
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
+interface Props { title?: string; description?: string; }
 const { title = seo.title, description = seo.description } = Astro.props;
+
+const dayMap: Record<string, string[]> = {
+  'Martes - Jueves': ['Tuesday', 'Wednesday', 'Thursday'],
+  'Viernes - Sábado': ['Friday', 'Saturday'],
+  Domingo: ['Sunday'],
+};
+const openingHours = hours.flatMap((h) => {
+  if (h.closed || !h.open || !h.close) return [];
+  const days = dayMap[h.day] ?? [];
+  const specs = [{ '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: h.open, closes: h.close }];
+  if (h.open2 && h.close2) specs.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: h.open2, closes: h.close2 === '00:00' ? '23:59' : h.close2 });
+  return specs;
+});
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Restaurant',
+      '@id': `${siteUrl}#restaurante`,
+      name: 'Marea Bistro (restaurante ficticio de demostración)',
+      description,
+      url: siteUrl,
+      image: ogImage,
+      servesCuisine: ['Mediterránea', 'Arroces', 'Pescado a la brasa'],
+      priceRange: '€€',
+      telephone: location.phone,
+      email: location.email,
+      address: { '@type': 'PostalAddress', streetAddress: location.address, addressLocality: location.city, addressCountry: 'ES' },
+      geo: { '@type': 'GeoCoordinates', latitude: location.coordinates.lat, longitude: location.coordinates.lng },
+      openingHoursSpecification: openingHours,
+      acceptsReservations: `${siteUrl}#reservas`,
+      hasMenu: {
+        '@type': 'Menu',
+        hasMenuSection: menu.categories.map((c) => ({
+          '@type': 'MenuSection', name: c.name,
+          hasMenuItem: c.items.map((i) => ({ '@type': 'MenuItem', name: i.name, description: i.description, offers: { '@type': 'Offer', price: i.price.toFixed(2), priceCurrency: 'EUR' } })),
+        })),
+      },
+      sameAs: [siteConfig.social.instagram, siteConfig.social.tiktok, siteConfig.social.facebook].filter(Boolean),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        ['¿Tenéis terraza?', 'En esta demostración, Marea se presenta con terraza en Ruzafa. En la web real de tu restaurante aquí irían tu terraza, aforo y fotos propias.'],
+        ['¿Hay opciones sin gluten o vegetarianas?', 'Sí: la carta de ejemplo señala platos sin gluten y vegetarianos, como el arroz de verduras de la huerta, y lista los alérgenos de cada plato.'],
+        ['¿Cómo reservo mesa?', 'Desde el formulario de reservas de esta página, por teléfono o por WhatsApp. En la demo la confirmación es simulada y no se envía ningún dato.'],
+        ['¿Aceptáis grupos y eventos?', 'Sí, para grupos de más de 8 personas y eventos se ofrece contacto directo para cerrar menú y horario.'],
+      ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+  ],
+};
 ---
 <!DOCTYPE html>
 <html lang="es" class={theme.mode === 'dark' ? 'dark' : ''} style={{
@@ -38,45 +84,31 @@ const { title = seo.title, description = seo.description } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-
-    <!-- SEO -->
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={seo.keywords.join(', ')} />
-    {hasSiteUrl && <link rel="canonical" href={siteUrl} />}
-
-    <!-- Open Graph -->
+    <link rel="canonical" href={siteUrl} />
     <meta property="og:type" content="restaurant" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {hasSiteUrl && <meta property="og:image" content={`${siteUrl}${images.ogImage}`} />}
-    {hasSiteUrl && <meta property="og:url" content={siteUrl} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={siteUrl} />
     <meta property="og:site_name" content={brand.name} />
-
-    <!-- Twitter Card -->
+    <meta property="og:locale" content="es_ES" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {hasSiteUrl && <meta name="twitter:image" content={`${siteUrl}${images.ogImage}`} />}
-
+    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
-
-    <!-- Theme color -->
     <meta name="theme-color" content={theme.colors.ground} />
-
-    <!-- View Transitions -->
-    <meta name="view-transition" content="same-origin" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <a href="#hero" class="skip-link">Saltar al contenido</a>
-
+    <p data-demo-disclosure role="note" class="demo-band">
+      Web de demostración de GEOS Digital · Marea es un bistró ficticio: platos, precios y datos son de ejemplo.
+    </p>
     <slot />
-
-    <!-- Editorial motion layer (Phase 5): processed client script.
-         src/scripts/marea-motion.ts targets [data-motion="hero"|section|dish]
-         only; it never hides content and defers to
-         prefers-reduced-motion. Loaded as a module so its `motion` import
-         resolves through the Astro/Vite pipeline. -->
     <script src="../scripts/marea-motion.ts"></script>
   </body>
 </html>
