@@ -134,3 +134,36 @@ test('hero_hd_sin_desvanecido_y_carta_hover_sutil', async ({ page }) => {
   expect(after.color).toBe(before);
   expect(after.bg).not.toBe('rgb(230, 235, 230)'); // ya no es el fondo claro tipo selección
 });
+
+test('carta_calida_y_fotos_encajadas_en_su_celda', async ({ page }) => {
+  await page.goto('/#carta');
+  // Fondo marfil cálido, no verde salvia.
+  const bg = await page.locator('#carta').evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgb(247, 241, 229)');
+  // Foto del plato destacado: cover y exactamente el tamaño de su celda.
+  const dish = await page.locator('#carta .featured-dishes img').first().evaluate((img) => {
+    const r = img.getBoundingClientRect();
+    const p = img.parentElement!.getBoundingClientRect();
+    return { fit: getComputedStyle(img).objectFit, dw: Math.abs(r.width - p.width), dh: Math.abs(r.height - p.height) };
+  });
+  expect(dish.fit).toBe('cover');
+  expect(dish.dw).toBeLessThanOrEqual(1);
+  expect(dish.dh).toBeLessThanOrEqual(1);
+  // Galería: todas las fotos rellenan su celda uniforme 4/3 sin huecos.
+  await page.goto('/#galeria');
+  const cells = await page.locator('#galeria .gallery-cell').evaluateAll((els) =>
+    els.map((cell) => {
+      const img = cell.querySelector('img')!;
+      const r = img.getBoundingClientRect();
+      const p = cell.getBoundingClientRect();
+      return { fit: getComputedStyle(img).objectFit, dw: Math.abs(r.width - p.width), dh: Math.abs(r.height - p.height), ratio: p.width / p.height };
+    }),
+  );
+  expect(cells.length).toBeGreaterThanOrEqual(6);
+  for (const c of cells) {
+    expect(c.fit).toBe('cover');
+    expect(c.dw).toBeLessThanOrEqual(1);
+    expect(c.dh).toBeLessThanOrEqual(1);
+    expect(Math.abs(c.ratio - 4 / 3)).toBeLessThan(0.02);
+  }
+});

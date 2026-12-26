@@ -6,12 +6,14 @@ import citricos from '../assets/user-supplied/gallery-citricos-olivas.png';
 import pulpo from '../assets/gallery/marea-octopus-elegant.jpg';
 import paella from '../assets/dishes/paella-de-marisco.png';
 import lubina from '../assets/dishes/lubina-a-la-brasa.png';
+import crema from '../assets/dishes/crema-catalana.png';
 
 const gallery = [
   { src: paella, alt: 'Paella de marisco en paellera con gambas y mejillones', caption: 'Paella de marisco', credit: 'Foto ilustrativa de la demo' },
   { src: mesaVino, alt: 'Mesa puesta con vino y decoración en una terraza', caption: 'La mesa, lista', credit: 'Foto ilustrativa de la demo' },
   { src: lubina, alt: 'Lubina a la brasa con verduras de temporada', caption: 'Lubina a la brasa', credit: 'Foto ilustrativa de la demo' },
   { src: citricos, alt: 'Cítricos y olivas frescas en un plato de cerámica', caption: 'Producto de temporada', credit: 'Foto ilustrativa de la demo' },
+  { src: crema, alt: 'Crema catalana con azúcar quemado', caption: 'Crema catalana', credit: 'Foto ilustrativa de la demo' },
   { src: pulpo, alt: 'Pulpo a la parrilla en un plato elegante', caption: 'Pulpo a la parrilla', credit: 'Foto: Deane Bayas · Pexels' },
 ];
 ---
@@ -22,13 +24,13 @@ const gallery = [
       <h2 id="gallery-heading" class="mt-3 font-display font-bold text-ink leading-[0.95] text-[clamp(2.5rem,6vw,4rem)]">Así se ve Marea</h2>
       <p class="mt-4 text-lg text-ink/80">Arroces, brasa y terraza: un vistazo a la mesa antes de sentarte.</p>
     </header>
-    <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-4">
       {gallery.map((item, i) => (
-        <figure class={`m-0 ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
-          <div class="overflow-hidden rounded-lg h-full">
-            <Image src={item.src} alt={item.alt} widths={[480, 768, 1080, 1440]} sizes={i === 0 ? '(max-width:1024px) 92vw, 46vw' : '(max-width:1024px) 46vw, 23vw'} loading="lazy" decoding="async" class={`gallery-img w-full object-cover hover:scale-[1.03] transition-transform duration-500 ${i === 0 ? 'h-full aspect-square lg:aspect-auto' : 'aspect-[4/3]'}`} />
+        <figure class="m-0 flex h-full flex-col">
+          <div class="gallery-cell overflow-hidden rounded-lg">
+            <Image src={item.src} alt={item.alt} widths={[480, 768, 1080, 1440]} sizes="(max-width:1024px) 46vw, 31vw" loading="lazy" decoding="async" class="gallery-img hover:scale-[1.03] transition-transform duration-500" />
           </div>
-          <figcaption class="mt-2 text-sm text-ink">
+          <figcaption class="mt-2 flex-1 text-sm text-ink">
             <span class="font-medium">{item.caption}</span>
             <span class="block text-xs text-muted">{item.credit}</span>
           </figcaption>
