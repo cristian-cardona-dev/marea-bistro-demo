@@ -110,3 +110,27 @@ test('parallax_hero_y_reduced_motion', async ({ page }) => {
   await expect(page.locator('#hero-img')).toBeVisible();
   await expect(page.locator('#carta')).toBeVisible();
 });
+
+test('hero_hd_sin_desvanecido_y_carta_hover_sutil', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const srcset = await page.locator('#hero-img').getAttribute('srcset');
+  expect(srcset).toContain('marea-hero-hd-2240');
+  // Sin desvanecido: carta y galería plenamente visibles al llegar por ancla.
+  await page.goto('/#carta');
+  for (const sel of ['#carta', '#galeria', 'footer']) {
+    const opacity = await page.locator(sel).evaluate((el) => getComputedStyle(el).opacity);
+    expect(opacity).toBe('1');
+  }
+  // Hover de la carta: velo apenas perceptible, texto sin cambios de color.
+  const item = page.locator('.market-item').first();
+  const before = await item.evaluate((el) => getComputedStyle(el).color);
+  await item.hover();
+  await page.waitForTimeout(450);
+  const after = await item.evaluate((el) => ({
+    color: getComputedStyle(el).color,
+    bg: getComputedStyle(el).backgroundColor,
+  }));
+  expect(after.color).toBe(before);
+  expect(after.bg).not.toBe('rgb(230, 235, 230)'); // ya no es el fondo claro tipo selección
+});

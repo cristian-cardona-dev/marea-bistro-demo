@@ -1,6 +1,6 @@
 /* Reserved media stage keeps the dish image separate from its text while the
-   outgoing and incoming photos overlap during the crossfade. */
-.crossfade {
+   the dish photo swaps instantly, with no fade. */
+.stage {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -17,11 +17,4 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: opacity 180ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer {
-    transition: none;
-  }
 }

@@ -23,8 +23,6 @@ interface Props {
 
 export default function DishSelector({ dishes }: Props) {
   const [selected, setSelected] = useState<Dish | null>(dishes[0] || null);
-  const [prevDish, setPrevDish] = useState<Dish | null>(null);
-  const [entering, setEntering] = useState(true);
 
   if (!dishes.length) return null;
 
@@ -58,14 +56,10 @@ export default function DishSelector({ dishes }: Props) {
 
   function handleSelect(dish: Dish): void {
     if (selected?.name === dish.name) return;
-    setPrevDish(selected);
+    // Cambio directo, sin desvanecido.
     setSelected(dish);
-    setEntering(false);
-    // Crossfade real: el plato saliente se desvanece mientras el entrante aparece.
-    requestAnimationFrame(() => setEntering(true));
   }
 
-  const prevSrc = resolveSrc(prevDish);
   const currSrc = resolveSrc(selected);
 
   return (
@@ -90,25 +84,9 @@ export default function DishSelector({ dishes }: Props) {
         <div className="bg-ground-alt p-5 md:p-8 border border-ink/15">
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
             {currSrc && (
-              <div className={styles.crossfade}>
-                {prevSrc && (
-                  <img
-                    key="prev"
-                    src={prevSrc}
-                    srcSet={resolveSrcset(prevDish)}
-                    sizes={resolveSizes(prevDish)}
-                    width={resolveWidth(prevDish)}
-                    height={resolveHeight(prevDish)}
-                    alt=""
-                    className={styles.layer}
-                    style={{ opacity: entering ? 0 : 1 }}
-                    aria-hidden="true"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
+              <div className={styles.stage}>
                 <img
-                  key="curr"
+                  key={selected.name}
                   src={currSrc}
                   srcSet={resolveSrcset(selected)}
                   sizes={resolveSizes(selected)}
@@ -116,7 +94,6 @@ export default function DishSelector({ dishes }: Props) {
                   height={resolveHeight(selected)}
                   alt={selected.name}
                   className={styles.layer}
-                  style={{ opacity: entering ? 1 : 0 }}
                   loading="lazy"
                   decoding="async"
                 />

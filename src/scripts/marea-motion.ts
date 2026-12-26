@@ -3,8 +3,8 @@
 //   texto se desplazan a distinta velocidad al hacer scroll y, leve, con
 //   el ratón. Suave (lerp), sin marear y desactivado con
 //   prefers-reduced-motion; amplitud reducida en móvil.
-// - Apariciones: solo desplazamiento, nunca opacidad inicial 0, para que
-//   ninguna sección quede lavada al llegar por ancla (#carta, etc.).
+// - Sin efecto desvanecido ni apariciones: el contenido se ve nítido y
+//   completo desde el primer momento, también al llegar por ancla.
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduced) {
@@ -32,7 +32,7 @@ if (!reduced) {
       c.x += (targetX - c.x) * 0.08;
       c.y += (targetY - c.y) * 0.08;
       if (Math.abs(targetX - c.x) > 0.05 || Math.abs(targetY - c.y) > 0.05) moving = true;
-      const scale = el.id === 'hero-img' ? ' scale(1.08)' : '';
+      const scale = el.id === 'hero-img' ? ' scale(1.04)' : '';
       el.style.transform = `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0)${scale}`;
     });
     if (moving) schedule();
@@ -42,7 +42,7 @@ if (!reduced) {
   if (layers.length && hero) {
     // Escala inicial para que el parallax no deje huecos en los bordes.
     const img = document.getElementById('hero-img');
-    if (img) img.style.transform = 'scale(1.08)';
+    if (img) img.style.transform = 'scale(1.04)';
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule, { passive: true });
     hero.addEventListener('pointermove', (e) => {
@@ -53,23 +53,4 @@ if (!reduced) {
     schedule();
   }
 
-  // Apariciones suaves sin tocar la opacidad: el contenido siempre se lee.
-  const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-motion="section"], [data-reveal]'));
-  revealEls.forEach((el) => { el.style.transform = 'translateY(18px)'; el.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)'; });
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        (entry.target as HTMLElement).style.transform = 'none';
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
-  revealEls.forEach((el) => io.observe(el));
-  // Al llegar por ancla, todo lo visible queda asentado al instante.
-  const settle = () => revealEls.forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) { el.style.transform = 'none'; io.unobserve(el); }
-  });
-  addEventListener('hashchange', () => requestAnimationFrame(settle));
-  requestAnimationFrame(settle);
 }

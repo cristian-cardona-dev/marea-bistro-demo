@@ -26,7 +26,7 @@ const gallery = [
       {gallery.map((item, i) => (
         <figure class={`m-0 ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
           <div class="overflow-hidden rounded-lg h-full">
-            <Image src={item.src} alt={item.alt} widths={[320, 480, 640, 900]} sizes={i === 0 ? '(max-width:1024px) 92vw, 46vw' : '(max-width:1024px) 46vw, 23vw'} loading="lazy" decoding="async" class={`gallery-img w-full object-cover hover:scale-[1.03] transition-transform duration-500 ${i === 0 ? 'h-full aspect-square lg:aspect-auto' : 'aspect-[4/3]'}`} />
+            <Image src={item.src} alt={item.alt} widths={[480, 768, 1080, 1440]} sizes={i === 0 ? '(max-width:1024px) 92vw, 46vw' : '(max-width:1024px) 46vw, 23vw'} loading="lazy" decoding="async" class={`gallery-img w-full object-cover hover:scale-[1.03] transition-transform duration-500 ${i === 0 ? 'h-full aspect-square lg:aspect-auto' : 'aspect-[4/3]'}`} />
           </div>
           <figcaption class="mt-2 text-sm text-ink">
             <span class="font-medium">{item.caption}</span>

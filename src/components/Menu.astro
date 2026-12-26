@@ -20,7 +20,7 @@ const featured = [
 ];
 const dishSizes = '(max-width: 767px) 100vw, 40vw';
 const featuredDishData = await Promise.all(featured.map(async (dish) => {
-  const g = await getImage({ src: dish.mod, widths: [480, 768, 1080], sizes: dishSizes, format: 'webp' });
+  const g = await getImage({ src: dish.mod, widths: [480, 768, 1080], sizes: dishSizes, format: 'webp', quality: 88 });
   return { name: dish.name, description: dish.description, price: dish.price, image: dish.mod.src,
     imageSrc: g.src, imageSrcset: g.srcSet?.attribute ?? g.src, imageSizes: dishSizes,
     imageWidth: dish.mod.width, imageHeight: dish.mod.height };
