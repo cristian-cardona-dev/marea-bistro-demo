@@ -4,33 +4,30 @@
 // (src/scripts/marea-motion.ts). Sin movimiento con prefers-reduced-motion.
 import { siteConfig } from '../config/site';
 import { getImage } from 'astro:assets';
-import heroDesktop from '../assets/user-supplied/hero-desktop-original.png';
-import heroMobile from '../assets/user-supplied/hero-mobile-original.png';
 import heroOliveOverlay from '../assets/user-supplied/hero-olive-overlay.png';
 
 const { brand, location, social } = siteConfig;
-const widths = [480, 768, 1080, 1440, 1920];
-async function gen(image: typeof heroDesktop, w: number[]) {
+async function gen(image: typeof heroOliveOverlay, w: number[]) {
   try {
-    const g = await getImage({ src: image, widths: w, sizes: '100vw', format: 'webp' });
+    const g = await getImage({ src: image, widths: w, sizes: '100vw', format: 'webp', quality: 90 });
     return { src: g.src, srcset: g.srcSet?.attribute ?? g.src };
   } catch { return { src: image.src, srcset: image.src }; }
 }
-const desk = await gen(heroDesktop, widths);
-const mob = await gen(heroMobile, widths);
+// Imagen principal restaurada en HD (2240×1120, WebP q82 incrustado en SVG
+// porque el conector de GitHub solo sube texto; sustituir por .webp binario
+// con git local cuando se pueda). Srcset con 2 tamaños para no estirar.
+const base = import.meta.env.BASE_URL;
+const heroHd = `${base}images/marea-hero-hd-2240.svg`;
+const heroHdSrcset = `${base}images/marea-hero-hd-1280.svg 1280w, ${base}images/marea-hero-hd-2240.svg 2240w`;
 const olive = await gen(heroOliveOverlay, [1024, 1440, 1920]);
 ---
 <section id="hero" class="relative bg-ink text-ground overflow-hidden">
   <figure data-motion="hero" class="relative m-0 overflow-hidden">
-    <picture>
-      <source media="(min-width: 640px)" srcset={desk.srcset} type="image/webp" />
-      <source media="(max-width: 639px)" srcset={mob.srcset} type="image/webp" />
-      <img id="hero-img" data-parallax="0.12" src={desk.src} srcset={desk.srcset} sizes="100vw"
-        alt="Terraza mediterránea al atardecer con una mesa puesta junto al mar"
-        width={heroDesktop.width} height={heroDesktop.height}
-        loading="eager" fetchpriority="high" decoding="async"
-        class="block w-full h-[100svh] object-cover object-center will-change-transform" />
-    </picture>
+    <img id="hero-img" data-parallax="0.12" src={heroHd} srcset={heroHdSrcset} sizes="100vw"
+      alt="Terraza mediterránea al atardecer con una mesa puesta junto al mar"
+      width="2240" height="1120"
+      loading="eager" fetchpriority="high" decoding="async"
+      class="block w-full h-[100svh] object-cover object-center will-change-transform" />
     <img class="hero-overlay hidden lg:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none will-change-transform"
       data-parallax="-0.06" src={olive.src} srcset={olive.srcset} sizes="100vw" alt="" aria-hidden="true"
       loading="lazy" decoding="async" width={heroOliveOverlay.width} height={heroOliveOverlay.height} style="opacity:.65" />
