@@ -137,9 +137,9 @@ test('hero_hd_sin_desvanecido_y_carta_hover_sutil', async ({ page }) => {
 
 test('carta_calida_y_fotos_encajadas_en_su_celda', async ({ page }) => {
   await page.goto('/#carta');
-  // Fondo marfil cálido, no verde salvia.
+  // Fondo arena de la paleta única, no verde salvia.
   const bg = await page.locator('#carta').evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe('rgb(247, 241, 229)');
+  expect(bg).toBe('rgb(234, 223, 201)');
   // Foto del plato destacado: cover y exactamente el tamaño de su celda.
   const dish = await page.locator('#carta .featured-dishes img').first().evaluate((img) => {
     const r = img.getBoundingClientRect();
@@ -166,4 +166,20 @@ test('carta_calida_y_fotos_encajadas_en_su_celda', async ({ page }) => {
     expect(c.dh).toBeLessThanOrEqual(1);
     expect(Math.abs(c.ratio - 4 / 3)).toBeLessThan(0.02);
   }
+});
+
+test('paleta_unica_y_hero_simplificado', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  // Hero con lo esencial: nombre, frase, dos botones y una línea de contexto.
+  const hero = page.locator('#hero');
+  await expect(hero).not.toContainText(/Precio medio|WhatsApp|963/);
+  await expect(hero.getByRole('link', { name: /Reservar mesa/i })).toBeVisible();
+  await expect(hero.getByRole('link', { name: /Ver la carta/i })).toBeVisible();
+  // Paleta única: marfil en sobre, arena en carta, petróleo en pie y banda demo.
+  const bg = async (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg('#sobre-nosotros')).toBe('rgb(247, 241, 229)');
+  expect(await bg('#carta')).toBe('rgb(234, 223, 201)');
+  expect(await bg('footer')).toBe('rgb(23, 63, 58)');
+  expect(await bg('[data-demo-disclosure]')).toBe('rgb(23, 63, 58)');
 });

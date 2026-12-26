@@ -32,14 +32,14 @@ const sampleReviews = [
     <Menu />
     <Gallery />
 
-    <section aria-labelledby="resenas-heading" class="bg-ground px-5 sm:px-8 py-16 md:py-20">
+    <section aria-labelledby="resenas-heading" class="bg-ground-alt px-5 sm:px-8 py-16 md:py-20">
       <div class="mx-auto max-w-[1400px]">
         <p class="marea-kicker">Lo que dirían tus clientes</p>
         <h2 id="resenas-heading" class="mt-3 font-display font-bold text-ink text-[clamp(2rem,4.5vw,3.25rem)] leading-tight">Prueba social, sin inventarla</h2>
         <p class="mt-3 text-muted max-w-[62ch]">En tu web real, este espacio enlaza tus reseñas verificadas de Google. Aquí son textos de ejemplo, etiquetados como tales.</p>
         <div class="mt-8 grid gap-4 md:grid-cols-3">
           {sampleReviews.map(([quote, label]) => (
-            <figure class="m-0 border border-ink/15 rounded-lg p-6 bg-ground-alt/60">
+            <figure class="m-0 border border-accent/25 rounded-lg p-6 bg-card">
               <blockquote class="font-display text-xl text-ink leading-snug">{quote}</blockquote>
               <figcaption class="mt-4 text-sm text-muted">{label}</figcaption>
             </figure>
@@ -73,7 +73,7 @@ const sampleReviews = [
 
     <Location />
 
-    <section aria-labelledby="faq-heading" class="bg-ground-alt px-5 sm:px-8 py-16 md:py-20">
+    <section aria-labelledby="faq-heading" class="bg-ground px-5 sm:px-8 py-16 md:py-20">
       <div class="mx-auto max-w-[900px]">
         <h2 id="faq-heading" class="font-display font-bold text-ink text-[clamp(2rem,4.5vw,3.25rem)] leading-tight">Preguntas frecuentes</h2>
         <div class="mt-8 divide-y divide-ink/15">
@@ -87,7 +87,7 @@ const sampleReviews = [
       </div>
     </section>
 
-    <section aria-labelledby="geos-heading" class="bg-ink text-ground px-5 sm:px-8 py-16 md:py-20">
+    <section aria-labelledby="geos-heading" class="bg-petrol text-ground px-5 sm:px-8 py-16 md:py-20">
       <div class="mx-auto max-w-[1400px] grid gap-8 lg:grid-cols-12 items-center">
         <div class="lg:col-span-8">
           <p class="text-ground/80 font-semibold tracking-wide">GEOS DIGITAL · AGENCIA DE GESTIÓN DE CONTENIDO</p>

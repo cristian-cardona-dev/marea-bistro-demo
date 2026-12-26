@@ -53,7 +53,7 @@ export default function ReservationForm({ minParty, maxParty, whatsappFallback, 
     setTimeout(() => headingRef.current?.focus(), 50);
   };
   const mailto = `mailto:${emailFallback}?subject=${encodeURIComponent('Solicitud de reserva — demostración Marea')}&body=${encodeURIComponent(`Hola, quiero solicitar una mesa para ${form.party} personas el ${form.date} a las ${form.time}. Nombre: ${form.name}. Notas: ${form.notes}. (Mensaje de demostración: esta web no lo envía automáticamente. Tú decides si enviar este mensaje.)`)}`;
-  const inputCls = (err?: string) => `w-full px-4 py-3 rounded-xl bg-ground border text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent ${err ? 'border-red-700' : 'border-ink/25'}`;
+  const inputCls = (err?: string) => `w-full px-4 py-3 rounded-xl bg-ground border text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent ${err ? 'border-[#7c2d12]' : 'border-ink/25'}`;
 
   if (status === 'done') {
     return (
@@ -75,17 +75,17 @@ export default function ReservationForm({ minParty, maxParty, whatsappFallback, 
         <div>
           <label htmlFor="res-name" className="block text-sm text-ink mb-1">Nombre *</label>
           <input id="res-name" value={form.name} onChange={(e) => set('name', e.target.value)} className={inputCls(errors.name)} placeholder="Tu nombre" autoComplete="name" />
-          {errors.name && <p className="text-red-700 text-xs mt-1 font-medium">{errors.name}</p>}
+          {errors.name && <p className="text-[#7c2d12] text-xs mt-1 font-medium">{errors.name}</p>}
         </div>
         <div>
           <label htmlFor="res-email" className="block text-sm text-ink mb-1">Email *</label>
           <input id="res-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={inputCls(errors.email)} placeholder="tu@email.com" autoComplete="email" />
-          {errors.email && <p className="text-red-700 text-xs mt-1 font-medium">{errors.email}</p>}
+          {errors.email && <p className="text-[#7c2d12] text-xs mt-1 font-medium">{errors.email}</p>}
         </div>
         <div>
           <label htmlFor="res-phone" className="block text-sm text-ink mb-1">Teléfono *</label>
           <input id="res-phone" type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} className={inputCls(errors.phone)} placeholder="+34 600 000 000" autoComplete="tel" />
-          {errors.phone && <p className="text-red-700 text-xs mt-1 font-medium">{errors.phone}</p>}
+          {errors.phone && <p className="text-[#7c2d12] text-xs mt-1 font-medium">{errors.phone}</p>}
         </div>
         <div>
           <label htmlFor="res-party" className="block text-sm text-ink mb-1">Personas *</label>
@@ -100,7 +100,7 @@ export default function ReservationForm({ minParty, maxParty, whatsappFallback, 
         <div>
           <label htmlFor="res-date" className="block text-sm text-ink mb-1">Fecha *</label>
           <input id="res-date" type="date" value={form.date} min={iso(today)} max={iso(max)} onChange={(e) => set('date', e.target.value)} className={inputCls(errors.date)} />
-          {errors.date && <p className="text-red-700 text-xs mt-1 font-medium">{errors.date}</p>}
+          {errors.date && <p className="text-[#7c2d12] text-xs mt-1 font-medium">{errors.date}</p>}
         </div>
         <div>
           <label htmlFor="res-time" className="block text-sm text-ink mb-1">Hora *</label>
@@ -109,7 +109,7 @@ export default function ReservationForm({ minParty, maxParty, whatsappFallback, 
             {times.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
           <p className="text-xs text-muted mt-1">{note}</p>
-          {errors.time && <p className="text-red-700 text-xs mt-1 font-medium">{errors.time}</p>}
+          {errors.time && <p className="text-[#7c2d12] text-xs mt-1 font-medium">{errors.time}</p>}
         </div>
       </div>
       <div className="mb-6">

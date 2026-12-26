@@ -7,7 +7,7 @@
   min-height: 220px;
   overflow: hidden;
   isolation: isolate;
-  background: #f3ead9;
+  background: var(--color-sand);
   border-radius: 0.5rem;
 }
 
