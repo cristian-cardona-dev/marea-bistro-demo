@@ -22,6 +22,9 @@ const MenuItemSchema = z.object({
   ingredients: z.array(z.string()).optional(),
   story: z.string().optional(),
   pairing: z.string().optional(),
+  allergens: z.array(z.string()).optional(),
+  dietary: z.array(z.string()).optional(),
+  note: z.string().optional(),
 });
 
 const MenuCategorySchema = z.object({
@@ -115,7 +118,7 @@ export type SiteConfig = z.infer<typeof SiteConfigSchema>;
 export const siteConfig: SiteConfig = SiteConfigSchema.parse({
   brand: {
     name: "Marea",
-    tagline: "Bistró mediterráneo · Valencia",
+    tagline: "Bistró mediterráneo · Ruzafa, Valencia",
     logo: "/images/logo.svg",
   },
 
@@ -159,44 +162,55 @@ export const siteConfig: SiteConfig = SiteConfigSchema.parse({
         id: "entrantes",
         name: "Entrantes",
         items: [
-          { name: "Carpaccio de gamba roja", description: "Gamba de Denia, aceite de oliva, limón, sal de Ibiza", price: 16, tags: ["marisco", "crudo"] },
-          { name: "Croquetas de marisco", description: "Bechamel de marisco, panko, alioli de ajo negro", price: 12, tags: ["marisco", "frito"] },
-          { name: "Ensalada de pulpo", description: "Pulpo a la gallega, patata confitada, pimentón, aceite", price: 14, tags: ["marisco", "ensalada"] },
-          { name: "Mejillones a la marinera", description: "Mejillones de roca, vino blanco, ajo, perejil", price: 13, tags: ["marisco", "vapor"] },
+          { name: "Carpaccio de gamba roja", description: "Gamba de Denia, aceite de oliva, limón, sal de Ibiza", price: 16, tags: ["marisco", "crudo"], allergens: ["crustáceos"], note: "Sin gluten" },
+          { name: "Croquetas de marisco", description: "Bechamel de marisco, panko, alioli de ajo negro", price: 12, tags: ["marisco", "frito"], allergens: ["gluten", "huevo", "leche", "crustáceos"] },
+          { name: "Ensalada de pulpo", description: "Pulpo a la gallega, patata confitada, pimentón, aceite", price: 14, tags: ["marisco", "ensalada"], allergens: ["moluscos"], note: "Sin gluten" },
+          { name: "Ensalada valenciana", description: "Tomate, ventresca, cebolla tierna, aceitunas y huevo", price: 11, tags: ["ensalada"], allergens: ["pescado", "huevo"], dietary: ["sin gluten"] },
+          { name: "Mejillones a la marinera", description: "Mejillones de roca, vino blanco, ajo, perejil", price: 13, tags: ["marisco", "vapor"], allergens: ["moluscos", "sulfitos"], note: "Sin gluten" },
         ],
       },
       {
         id: "principales",
         name: "Principales",
         items: [
-          { name: "Paella de marisco", description: "Arroz bomba, gamba, mejillón, sepia, azafrán (mín. 2 pers.)", price: 22, tags: ["arroz", "marisco"] },
-          { name: "Fideuá negra", description: "Fideo fino, sepia, alioli, tinta de calamar", price: 19, tags: ["pasta", "marisco"] },
-          { name: "Lubina a la brasa", description: "Lubina salvaje, verduras de temporada, salsa de limón", price: 24, tags: ["pescado", "brasa"] },
-          { name: "Arroz a banda", description: "Arroz con sabor a mar, alioli, langostinos", price: 20, tags: ["arroz", "marisco"] },
-          { name: "Calamar relleno", description: "Calamar, sobrasada, piñones, salsa de tomate", price: 21, tags: ["marisco", "relleno"] },
+          { name: "Paella de marisco", description: "Arroz bomba, gamba, mejillón, sepia y azafrán", price: 22, tags: ["arroz", "marisco"], allergens: ["crustáceos", "moluscos"], note: "Precio por persona · mín. 2 personas · Sin gluten" },
+          { name: "Fideuá negra", description: "Fideo fino, sepia, alioli, tinta de calamar", price: 19, tags: ["pasta", "marisco"], allergens: ["gluten", "moluscos", "huevo"], note: "Precio por persona · mín. 2 personas" },
+          { name: "Lubina a la brasa", description: "Lubina salvaje, verduras de temporada, salsa de limón", price: 24, tags: ["pescado", "brasa"], allergens: ["pescado"], note: "Sin gluten" },
+          { name: "Arroz a banda", description: "Arroz con sabor a mar, alioli, langostinos", price: 20, tags: ["arroz", "marisco"], allergens: ["crustáceos", "pescado"], note: "Precio por persona · mín. 2 personas · Sin gluten" },
+          { name: "Arroz de verduras de la huerta", description: "Verdura de temporada, garrofó y alioli suave", price: 17, tags: ["arroz", "huerta"], allergens: ["huevo"], dietary: ["vegetariano", "sin gluten"], note: "Precio por persona · mín. 2 personas" },
+          { name: "Calamar relleno", description: "Calamar, sobrasada, piñones, salsa de tomate", price: 21, tags: ["marisco", "relleno"], allergens: ["moluscos", "frutos de cáscara"] },
         ],
       },
       {
         id: "postres",
         name: "Postres",
         items: [
-          { name: "Tarta de queso valenciana", description: "Queso fresco, naranja, base de galleta", price: 8, tags: ["dulce", "queso"] },
-          { name: "Crema catalana", description: "Clásica, con azúcar quemado", price: 7, tags: ["dulce", "clásico"] },
-          { name: "Helado de turrón", description: "Turrón de Jijona, almendra tostada", price: 6, tags: ["dulce", "helado"] },
+          { name: "Tarta de queso valenciana", description: "Queso fresco, naranja, base de galleta", price: 8, tags: ["dulce", "queso"], allergens: ["gluten", "huevo", "leche"], dietary: ["vegetariano"] },
+          { name: "Crema catalana", description: "Clásica, con azúcar quemado", price: 7, tags: ["dulce", "clásico"], allergens: ["huevo", "leche"], dietary: ["vegetariano", "sin gluten"] },
+          { name: "Helado de turrón", description: "Turrón de Jijona, almendra tostada", price: 6, tags: ["dulce", "helado"], allergens: ["frutos de cáscara", "leche"], dietary: ["vegetariano"] },
         ],
       },
       {
         id: "vinos",
         name: "Vinos",
         items: [
-          { name: "Albariño Rías Baixas", description: "Blanco fresco y mineral", price: 5, tags: ["blanco", "galicia"] },
-          { name: "Verdejo Rueda", description: "Blanco aromático y afrutado", price: 4.5, tags: ["blanco", "rueda"] },
-          { name: "Rosado Navarra", description: "Rosado ligero y fresco", price: 4, tags: ["rosado", "navarra"] },
-          { name: "Tempranillo Rioja", description: "Tinto con crianza", price: 5.5, tags: ["tinto", "rioja"] },
-          { name: "Monastrell Alicante", description: "Tinto potente y mediterráneo", price: 6, tags: ["tinto", "alicante"] },
-          { name: "Cava Brut", description: "Espumoso catalán", price: 6, tags: ["espumoso", "cataluña"] },
-          { name: "Vermut rojo", description: "Aperitivo clásico", price: 4, tags: ["aperitivo"] },
-          { name: "Agua mineral", description: "Agua de manantial", price: 2.5, tags: ["bebida"] },
+          { name: "Albariño Rías Baixas", description: "Blanco fresco y mineral", price: 5, tags: ["blanco", "galicia"], allergens: ["sulfitos"], note: "Precio por copa" },
+          { name: "Verdejo Rueda", description: "Blanco aromático y afrutado", price: 4.5, tags: ["blanco", "rueda"], allergens: ["sulfitos"], note: "Precio por copa" },
+          { name: "Rosado Navarra", description: "Rosado ligero y fresco", price: 4, tags: ["rosado", "navarra"], allergens: ["sulfitos"], note: "Precio por copa" },
+          { name: "Tempranillo Rioja", description: "Tinto con crianza", price: 5.5, tags: ["tinto", "rioja"], allergens: ["sulfitos"], note: "Precio por copa" },
+          { name: "Monastrell Alicante", description: "Tinto potente y mediterráneo", price: 6, tags: ["tinto", "alicante"], allergens: ["sulfitos"], note: "Precio por copa" },
+          { name: "Cava Brut", description: "Espumoso catalán", price: 6, tags: ["espumoso", "cataluña"], allergens: ["sulfitos"], note: "Precio por copa" },
+          { name: "Vermut rojo", description: "Aperitivo clásico", price: 4, tags: ["aperitivo"], allergens: ["sulfitos"], note: "Precio por copa" },
+        ],
+      },
+      {
+        id: "bebidas",
+        name: "Bebidas",
+        items: [
+          { name: "Agua mineral", description: "Agua de manantial, 50 cl", price: 2.5, tags: ["bebida"] },
+          { name: "Agua con gas", description: "Botella de 50 cl", price: 3, tags: ["bebida"] },
+          { name: "Refrescos", description: "Cola, naranja, limón o tónica", price: 3, tags: ["bebida"] },
+          { name: "Café", description: "Espresso, cortado o con leche", price: 2, tags: ["bebida"], allergens: ["leche"] },
         ],
       },
     ],
@@ -232,13 +246,13 @@ export const siteConfig: SiteConfig = SiteConfigSchema.parse({
 
   seo: {
     title: "Marea — Bistró Mediterráneo en Valencia",
-    description: "Bistró mediterráneo en Ruzafa, Valencia. Arroces de mar, pescados a la brasa y vinos del Mediterráneo. Contenido de demostración.",
+    description: "Arroces y cocina mediterránea en Ruzafa, Valencia: paella de marisco, lubina a la brasa y vinos por copa. Web de demostración de GEOS Digital; Marea es un bistró ficticio.",
     keywords: ["bistro", "mediterráneo", "Valencia", "restaurante", "arroces", "mariscos"],
-    siteUrl: "",
+    siteUrl: "https://cristian-cardona-dev.github.io/marea-bistro-demo/",
   },
 
   content: {
-    aboutText: "Demostración: Marea es un restaurante ficticio. Este sitio es una plantilla de portada para un bistró mediterráneo en Valencia. Los platos, precios, horarios y datos de contacto son contenido de ejemplo.",
-    footerText: "© 2026 Marea Bistro. Demo — contenido de ejemplo.",
+    aboutText: "Cocina de mercado con acento mediterráneo: arroces al momento, pescado a la brasa y producto de temporada en pleno Ruzafa.",
+    footerText: "© 2026 Marea Bistro · Carrer del Mar, 14, Ruzafa, Valencia",
   },
 });

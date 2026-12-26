@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Rastreadores de IA bienvenidos a leer la demo (es contenido de ejemplo).
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /

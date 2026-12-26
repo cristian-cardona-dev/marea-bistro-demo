@@ -1,10 +1,4 @@
 ---
-// src/pages/index.astro
-// Composition: sea Hero → Menu (featured dishes + carta) → About/story →
-// light asymmetric Gallery → teal demo reservation panel → Location/hours/map
-// → Footer. Every image is credited as archive; no dish photo claims to be
-// Marea's own; no chef/history/story claims; no fake ratings or confirmations.
-// Nothing is hidden pending an animation.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Hero from '../components/Hero.astro';
@@ -15,58 +9,108 @@ import ReservationForm from '../components/ReservationForm.tsx';
 import Location from '../components/Location.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../config/site';
-// Single import site for the Story (About) + Gallery section styles.
 import '../styles/sections-story-gallery.css';
-const { reservations } = siteConfig;
+const { reservations, location, social } = siteConfig;
+
+const faqs = [
+  ['¿Tenéis terraza?', 'En esta demostración, Marea se presenta con terraza en Ruzafa. En la web real de tu restaurante aquí irían tu terraza, aforo y fotos propias.'],
+  ['¿Hay opciones sin gluten o vegetarianas?', 'Sí: la carta de ejemplo señala platos sin gluten y vegetarianos, como el arroz de verduras de la huerta, y lista los alérgenos de cada plato.'],
+  ['¿Cómo reservo mesa?', 'Desde el formulario de esta página, por teléfono o por WhatsApp. En la demo la confirmación es simulada y no se envía ningún dato.'],
+  ['¿Aceptáis grupos y eventos?', 'Sí, para grupos de más de 8 personas y eventos se ofrece contacto directo para cerrar menú y horario.'],
+];
+const sampleReviews = [
+  ['«El arroz en su punto y la terraza, un remanso en Ruzafa.»', 'Reseña de ejemplo, sin atribuir'],
+  ['«Reserva en un minuto y carta clara con alérgenos. Así da gusto.»', 'Reseña de ejemplo, sin atribuir'],
+  ['«Vinos por copa bien elegidos y servicio cercano.»', 'Reseña de ejemplo, sin atribuir'],
+];
 ---
 <BaseLayout>
   <SiteHeader />
-
   <main>
     <Hero />
     <About />
     <Menu />
     <Gallery />
 
-    <!-- Light editorial demo reservation close: copy + disclosure in one
-         column, the demo form in the other (desktop), stacked on mobile.
-         No availability claim, no booking confirmation. -->
-    <section
-      id="reservas"
-      data-motion="section"
-      class="bg-ground text-ink px-5 sm:px-8 py-20 md:py-28"
-    >
-      <div class="mx-auto max-w-[1400px] grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div class="lg:col-span-5 md:col-span-6">
-          <h2
-            class="font-display font-bold text-ink leading-[0.95] text-[clamp(2.5rem,6vw,4.5rem)]"
-          >
-            Reservas
-          </h2>
-          <p class="mt-4 text-lg text-muted max-w-[40ch]">
-            Mesa para {reservations.minParty} a {reservations.maxParty} personas. Reserva con hasta {reservations.advanceDays} días de antelación.
-          </p>
-          <p class="mt-4 text-sm text-muted max-w-[42ch]">
-            * Marea es un restaurante ficticio. Los datos de contacto y horarios son de ejemplo.
-          </p>
-          <p class="mt-4 text-sm text-muted max-w-[42ch]" data-demo-disclosure role="note">
-            Demostración: el formulario solo prepara una solicitud en tu navegador. No se envía ningún dato, no se confirma ninguna reserva y no garantiza disponibilidad.
-          </p>
+    <section aria-labelledby="resenas-heading" class="bg-ground px-5 sm:px-8 py-16 md:py-20">
+      <div class="mx-auto max-w-[1400px]">
+        <p class="marea-kicker">Lo que dirían tus clientes</p>
+        <h2 id="resenas-heading" class="mt-3 font-display font-bold text-ink text-[clamp(2rem,4.5vw,3.25rem)] leading-tight">Prueba social, sin inventarla</h2>
+        <p class="mt-3 text-muted max-w-[62ch]">En tu web real, este espacio enlaza tus reseñas verificadas de Google. Aquí son textos de ejemplo, etiquetados como tales.</p>
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
+          {sampleReviews.map(([quote, label]) => (
+            <figure class="m-0 border border-ink/15 rounded-lg p-6 bg-ground-alt/60">
+              <blockquote class="font-display text-xl text-ink leading-snug">{quote}</blockquote>
+              <figcaption class="mt-4 text-sm text-muted">{label}</figcaption>
+            </figure>
+          ))}
         </div>
-        <div class="lg:col-span-7 md:col-span-6">
-          <ReservationForm
-            minParty={reservations.minParty}
-            maxParty={reservations.maxParty}
-            whatsappFallback={reservations.whatsappFallback}
-            emailFallback={reservations.emailFallback}
-            whatsappUrl={siteConfig.social.whatsapp}
-          />
+      </div>
+    </section>
+
+    <section id="reservas" data-motion="section" class="bg-ground text-ink px-5 sm:px-8 py-16 md:py-24">
+      <div class="mx-auto max-w-[1400px] grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-5">
+          <h2 class="font-display font-bold text-ink leading-[0.95] text-[clamp(2.5rem,6vw,4.5rem)]">Reservas</h2>
+          <p class="mt-4 text-lg text-muted max-w-[42ch]">
+            Mesa para {reservations.minParty} a {reservations.maxParty} personas, con hasta {reservations.advanceDays} días de antelación.
+            Grupos de más de 8 y eventos, con contacto directo.
+          </p>
+          <ul class="mt-6 space-y-2 text-ink/85 list-none p-0">
+            <li>· Confirmación inmediata en la web real, por email o WhatsApp.</li>
+            <li>· Recordatorio el día de la reserva y cancelación en un toque.</li>
+            <li>· Horarios reales de cocina: lunes cerrado, domingo solo comidas.</li>
+          </ul>
+          <p class="mt-6 text-sm text-muted max-w-[42ch]">Pruébalo: al enviar verás cómo se vería la confirmación. Es una simulación y no se envía ningún dato.</p>
+        </div>
+        <div class="lg:col-span-7">
+          <ReservationForm minParty={reservations.minParty} maxParty={reservations.maxParty}
+            whatsappFallback={reservations.whatsappFallback} emailFallback={reservations.emailFallback}
+            whatsappUrl={social.whatsapp} client:visible />
         </div>
       </div>
     </section>
 
     <Location />
-  </main>
 
+    <section aria-labelledby="faq-heading" class="bg-ground-alt px-5 sm:px-8 py-16 md:py-20">
+      <div class="mx-auto max-w-[900px]">
+        <h2 id="faq-heading" class="font-display font-bold text-ink text-[clamp(2rem,4.5vw,3.25rem)] leading-tight">Preguntas frecuentes</h2>
+        <div class="mt-8 divide-y divide-ink/15">
+          {faqs.map(([q, a]) => (
+            <details class="py-2">
+              <summary class="cursor-pointer min-h-[44px] flex items-center font-semibold text-ink text-lg">{q}</summary>
+              <p class="pb-4 text-ink/85 max-w-[68ch]">{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="geos-heading" class="bg-ink text-ground px-5 sm:px-8 py-16 md:py-20">
+      <div class="mx-auto max-w-[1400px] grid gap-8 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-8">
+          <p class="text-ground/80 font-semibold tracking-wide">GEOS DIGITAL · AGENCIA DE GESTIÓN DE CONTENIDO</p>
+          <h2 id="geos-heading" class="mt-3 font-display font-bold text-[clamp(2rem,4.5vw,3.5rem)] leading-tight">Web de demostración de GEOS Digital. ¿La quieres para tu restaurante?</h2>
+          <p class="mt-4 text-ground/90 text-lg max-w-[58ch]">Vídeos, imágenes, webs y automatizaciones para negocios locales, con tu revisión antes de publicar.</p>
+          <p class="mt-4 text-ground/85">
+            Síguenos:
+            <a class="underline underline-offset-2" href="https://www.instagram.com/geos.digital/" target="_blank" rel="noopener">Instagram @geos.digital</a> ·
+            <a class="underline underline-offset-2" href="https://www.tiktok.com/@geosdigital" target="_blank" rel="noopener">TikTok @geosdigital</a> ·
+            <a class="underline underline-offset-2" href="https://www.facebook.com/1458244724041417" target="_blank" rel="noopener">Facebook</a>
+          </p>
+        </div>
+        <div class="lg:col-span-4 lg:text-right">
+          <a href="https://cristian-cardona-dev.github.io/iniciativa-digital/" target="_blank" rel="noopener" class="btn-square">Quiero una web así</a>
+        </div>
+      </div>
+    </section>
+  </main>
   <Footer />
+
+  <nav aria-label="Acciones rápidas" class="mobile-action-bar">
+    <a href="#reservas">Reservar</a>
+    <a href={`tel:${location.phone.replace(/\s/g, '')}`}>Llamar</a>
+    {social.whatsapp && <a href={social.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+  </nav>
 </BaseLayout>

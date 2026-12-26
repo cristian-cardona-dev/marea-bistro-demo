@@ -1,0 +1,23 @@
+# Marea Bistro — web de demostración de GEOS Digital
+
+Marea es un bistró mediterráneo FICTICIO en Ruzafa, Valencia, creado por GEOS Digital
+(agencia de gestión de contenido: vídeos, imágenes, webs y automatizaciones) para
+demostrar cómo sería la web de un restaurante real. Platos, precios, horarios y
+datos de contacto son de ejemplo; no es un negocio real ni acepta reservas reales.
+
+## Qué muestra la demo
+- Hero con parallax por capas y reserva siempre visible.
+- Carta con arroces y cocina mediterránea, precios en euros, alérgenos,
+  opciones sin gluten y vegetarianas, menú del día de ejemplo y vinos por copa.
+- Galería, reseñas de ejemplo etiquetadas, preguntas frecuentes.
+- Reserva demostrable alineada con el horario (lunes cerrado, domingo solo
+  comidas) con confirmación simulada; no se envía ningún dato.
+- Ubicación en Carrer del Mar, 14, Ruzafa, Valencia (dirección de ejemplo),
+  horario, cómo llegar y contacto.
+- Datos estructurados schema.org Restaurant y FAQPage marcados como ejemplo.
+
+## GEOS Digital
+- Web: https://cristian-cardona-dev.github.io/iniciativa-digital/
+- Instagram: https://www.instagram.com/geos.digital/
+- TikTok: https://www.tiktok.com/@geosdigital
+- Facebook: https://www.facebook.com/1458244724041417

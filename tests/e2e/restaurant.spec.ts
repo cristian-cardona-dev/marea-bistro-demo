@@ -1,333 +1,112 @@
 import { test, expect } from '@playwright/test';
 
-test('v0_has_plain_h1_descriptor_and_primary_action', async ({ page }) => {
+test('hero_con_frase_de_venta_y_reserva_visible', async ({ page }) => {
   await page.goto('/');
-  const h1 = page.locator('h1');
-  await expect(h1).toHaveText('Marea');
-  await expect(page.getByText('Bistró mediterráneo · Valencia')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('Marea');
+  await expect(page.getByText(/Arroces y cocina mediterránea en Ruzafa/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Reservar mesa/i }).first()).toBeVisible();
+  // Un solo aviso de demo, elegante y al principio.
+  const disclosures = page.locator('[data-demo-disclosure]');
+  await expect(disclosures).toHaveCount(1);
+  await expect(disclosures.first()).toContainText(/ficticio/i);
+  await expect(disclosures.first()).toBeInViewport();
 });
 
-test('v0_configured_light_theme_reaches_root_and_bg_ground', async ({ page }) => {
+test('navegacion_visible_y_carta_alcanzable', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  // Configured light mode/token reaches root HTML custom properties and body.
-  const rootVars = await page.evaluate(() => {
-    const cs = getComputedStyle(document.documentElement);
-    return {
-      ground: cs.getPropertyValue('--site-ground').trim(),
-      ink: cs.getPropertyValue('--site-ink').trim(),
-      accent: cs.getPropertyValue('--site-accent').trim(),
-    };
-  });
-  expect(rootVars.ground).toBe('#F2F3EE');
-  expect(rootVars.ink).toBe('#18343A');
-  expect(rootVars.accent).toBe('#1A6F70');
-
-  const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).toBe('rgb(242, 243, 238)');
-
-  // A bg-ground element (the header nav) carries the configured ground token.
-  const navBg = await page.locator('nav').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(navBg).toBe('rgb(242, 243, 238)');
-});
-
-test('v0_menu_link_reaches_menu_section', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: /Ver la carta|Carta/i }).first().click();
+  for (const name of [/Carta/i, /Galería/i, /Ubicación/i]) {
+    await expect(page.locator('nav').getByRole('link', { name }).first()).toBeVisible();
+  }
+  await page.locator('nav').getByRole('link', { name: /Carta/i }).first().click();
   await expect(page.locator('#carta')).toBeInViewport();
-
-  // Ubicación nav link targets the existing #ubicacion anchor on the page.
-  const ubicacion = page.getByRole('link', { name: /Ubicación/i });
-  await expect(ubicacion).toBeVisible();
-  await expect(ubicacion).toHaveAttribute('href', '#ubicacion');
-  await expect(page.locator('#ubicacion')).toBeVisible();
-
-  // Nav targets are touch-friendly: at least 44px min-height.
-  const navLinks = page.locator('nav a');
-  const navCount = await navLinks.count();
-  for (let i = 0; i < navCount; i += 1) {
-    const minHeight = await navLinks.nth(i).evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return cs.minHeight || cs.height;
-    });
-    const value = parseInt(minHeight, 10);
-    expect(!isNaN(value) && value >= 44).toBe(true);
-  }
-
-  // Menu list semantics: every direct child of each <ul> is an <li> wrapping a
-  // .market-row plus its .market-note paragraph. No bare <p> under <ul>.
-  const menuLists = page.locator('#carta ul');
-  const listCount = await menuLists.count();
-  expect(listCount).toBeGreaterThan(0);
-  for (let i = 0; i < listCount; i += 1) {
-    const list = menuLists.nth(i);
-    const direct = list.locator(':scope > *');
-    const dc = await direct.count();
-    for (let j = 0; j < dc; j += 1) {
-      const tag = await direct.nth(j).evaluate((el) => el.tagName.toLowerCase());
-      expect(tag).toBe('li');
-    }
-    const lis = list.locator(':scope > li');
-    const lc = await lis.count();
-    expect(lc).toBeGreaterThan(0);
-    for (let k = 0; k < lc; k += 1) {
-      await expect(lis.nth(k)).toHaveClass(/market-item/);
-      await expect(lis.nth(k).locator('.market-row')).toHaveCount(1);
-      await expect(lis.nth(k).locator('.market-note')).toHaveCount(1);
-      // .market-note is the adjacent sibling immediately after .market-row.
-      await expect(lis.nth(k).locator('.market-row + .market-note')).toHaveCount(1);
-    }
-  }
+  // La carta nunca queda lavada al llegar por ancla.
+  const opacity = await page.locator('#carta').evaluate((el) => getComputedStyle(el).opacity);
+  expect(opacity).toBe('1');
+  // Precios en formato español y agua fuera de Vinos.
+  await expect(page.locator('#carta')).toContainText('4,50');
+  await expect(page.locator('#cat-vinos + ul')).not.toContainText('Agua mineral');
+  await expect(page.locator('#carta')).toContainText(/Alérgenos:/);
+  await expect(page.locator('#carta')).toContainText(/Menú del día/);
 });
 
-test('v0_booking_action_reaches_booking_section', async ({ page }) => {
+test('galeria_sin_archivo_ni_mercado_italiano', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Reservar mesa/i }).first().click();
-  await expect(page.locator('#reservas')).toBeInViewport();
+  await expect(page.locator('#galeria')).toContainText('Así se ve Marea');
+  await expect(page.locator('#galeria')).not.toContainText(/Archivo fotográfico|mercado italiano/i);
+  expect(await page.locator('#galeria img').count()).toBeGreaterThanOrEqual(4);
+});
 
-  // The booking CTA opens a truthful prefilled mailto: a demo request only,
-  // never a confirmation or email-sent claim. The decoded body is inspected
-  // (not just the percent-encoded href) so misleading copy is caught.
-  const cta = page.getByRole('link', { name: /Solicitar reserva/i }).first();
-  await expect(cta).toBeVisible();
-  const href = await cta.getAttribute('href');
+test('reserva_alineada_con_horario_y_confirmacion_simulada', async ({ page }) => {
+  await page.goto('/#reservas');
+  // Lunes cerrado: buscar el próximo lunes.
+  const monday = await page.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+    return d.toISOString().split('T')[0];
+  });
+  await page.locator('#res-date').fill(monday);
+  await expect(page.locator('#res-time')).toBeDisabled();
+  await expect(page.getByText(/Los lunes cerramos/)).toBeVisible();
+  // Domingo solo comidas.
+  const sunday = await page.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
+    return d.toISOString().split('T')[0];
+  });
+  await page.locator('#res-date').fill(sunday);
+  const options = await page.locator('#res-time option').allTextContents();
+  expect(options.some((o) => o.startsWith('20:'))).toBe(false);
+  expect(options).toContain('13:00');
+  // Flujo completo con confirmación simulada y mailto honesto.
+  await page.locator('#res-name').fill('Prueba');
+  await page.locator('#res-email').fill('prueba@example.com');
+  await page.locator('#res-phone').fill('+34 600 000 000');
+  await page.locator('#res-time').selectOption('13:00');
+  await page.getByRole('button', { name: /Ver cómo quedaría mi reserva/i }).click();
+  await expect(page.getByText(/Así se vería tu confirmación/)).toBeVisible();
+  const mailto = page.getByRole('link', { name: /Solicitar reserva por email/i });
+  const href = await mailto.getAttribute('href');
   expect(href).toMatch(/^mailto:/);
-  expect(href).toContain(encodeURIComponent('reservas@mareabistro.com'));
-  expect(href).toContain(encodeURIComponent('Solicitud de reserva'));
-  expect(href).toContain(encodeURIComponent('demostración'));
-  const decoded = decodeURIComponent(href ?? '');
-  // Truthful body: no affirmative confirmation/sent claims, no misleading
-  // "no se envía ningún mensaje"; the user decides whether to send.
-  expect(decoded).not.toMatch(/confirmada|confirmado|confirmación|enviado|enviada|reservada|reservado/i);
-  expect(decoded).toContain('no lo envía automáticamente');
-  expect(decoded).toContain('Tú decides si enviar este mensaje');
-  expect(decoded).not.toContain('no se envía ningún mensaje');
-  const label = await cta.textContent();
-  expect(label).toMatch(/solicitar/i);
+  expect(decodeURIComponent(href ?? '')).toContain('no lo envía automáticamente');
 });
 
-test('v0_has_no_mobile_horizontal_overflow', async ({ page }) => {
+test('horario_legible_y_como_llegar', async ({ page }) => {
+  await page.goto('/#ubicacion');
+  await expect(page.locator('#ubicacion')).toContainText('13:00–16:00 y 20:00–23:30');
+  await expect(page.getByRole('link', { name: /Cómo llegar/i })).toBeVisible();
+});
+
+test('seo_ia_y_banda_geos', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  const ld = await page.locator('script[type="application/ld+json"]').textContent();
+  const parsed = JSON.parse(ld ?? '{}');
+  const types = JSON.stringify(parsed);
+  expect(types).toContain('Restaurant');
+  expect(types).toContain('FAQPage');
+  expect(types).not.toContain('aggregateRating');
+  await expect(page.getByText(/Web de demostración de GEOS Digital/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Quiero una web así/i })).toBeVisible();
+});
+
+test('movil_sin_desbordamiento_y_barra_de_acciones', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
+  await expect(page.locator('.mobile-action-bar')).toBeVisible();
+  await expect(page.locator('.mobile-action-bar a')).toHaveCount(3);
 });
 
-test('v0_has_no_fake_canonical_or_rating_schema', async ({ page }) => {
+test('parallax_hero_y_reduced_motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
-});
-
-test('v0_demo_disclosure_precedes_sample_claims', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const disclosure = page.locator('[data-demo-disclosure]').first();
-  await expect(disclosure).toBeVisible();
-  await expect(disclosure).toContainText(/ficticio/i);
-  await expect(disclosure).toBeInViewport();
-  const rect = await disclosure.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { top: r.top, bottom: r.bottom, innerHeight: window.innerHeight };
-  });
-  expect(rect.top).toBeGreaterThanOrEqual(0);
-  expect(rect.bottom).toBeLessThanOrEqual(rect.innerHeight);
-  const relation = await page.evaluate(() => {
-    const disc = document.querySelector('[data-demo-disclosure]');
-    const claim = document.querySelector('[data-sample-claim]');
-    if (!disc || !claim) return 'missing';
-    return disc.compareDocumentPosition(claim) & Node.DOCUMENT_POSITION_FOLLOWING
-      ? 'before'
-      : 'after';
-  });
-  expect(relation).toBe('before');
-});
-
-test('v0_hero_credit_is_legible', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-
-  // Hero credit is the current Pexels illustrative photo, attributed truthfully
-  // as archive material — never Marea's own venue or dish.
-  const credit = page.locator('#hero-caption');
-  await expect(credit).toBeVisible();
-  await expect(credit).toContainText(/Fotografía ilustrativa de archivo/);
-  await expect(credit).toContainText(/Seafood paella with lobster/);
-  await expect(credit).not.toContainText(
-    /Mercado Central|Wikimedia|Creative Commons|Diego Delso/,
-  );
-
-  // Creator plus the source-page and license links point at the Pexels provenance.
-  await expect(page.locator('#hero-scene-creator')).toHaveText('Marcelo Verfe');
-  await expect(page.locator('#hero-scene-link-page')).toHaveAttribute(
-    'href',
-    'https://www.pexels.com/photo/seafood-paella-with-lobster-16743486/',
-  );
-  await expect(page.locator('#hero-scene-link-license')).toHaveAttribute(
-    'href',
-    'https://www.pexels.com/license/',
-  );
-
-  // Legible and not hidden: opaque text on the plain ground surface (the former
-  // dark credit band is gone), and no glassmorphism blur.
-  const legibility = await credit.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    let surface = el.parentElement as HTMLElement | null;
-    let surfaceBg = 'rgba(0, 0, 0, 0)';
-    while (surface) {
-      const bg = getComputedStyle(surface).backgroundColor;
-      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
-        surfaceBg = bg;
-        break;
-      }
-      surface = surface.parentElement as HTMLElement | null;
-    }
-    return {
-      color: cs.color,
-      opacity: cs.opacity,
-      visibility: cs.visibility,
-      display: cs.display,
-      surfaceBg,
-      backdrop: cs.backdropFilter,
-    };
-  });
-  expect(legibility.opacity).toBe('1');
-  expect(legibility.visibility).toBe('visible');
-  expect(legibility.display).not.toBe('none');
-  expect(legibility.color).not.toBe('transparent');
-  expect(legibility.color).not.toBe(legibility.surfaceBg);
-  // The credit sits on the plain ground surface, not a dark band.
-  expect(legibility.surfaceBg).toBe('rgb(242, 243, 238)');
-  expect(legibility.backdrop === 'none' || legibility.backdrop === '').toBe(true);
-
-  // The former dark credit band attribute is no longer in the markup.
-  await expect(page.locator('[data-hero-credit-band]')).toHaveCount(0);
-
-  // The gallery keeps a single credited Pexels photo with source/license links.
-  const galleryCaptions = page.locator('#galeria figcaption');
-  await expect(galleryCaptions).toHaveCount(1);
-  await expect(
-    galleryCaptions.first().getByRole('link', { name: /fuente/i }),
-  ).toHaveAttribute(
-    'href',
-    'https://www.pexels.com/photo/gourmet-grilled-octopus-on-elegant-plate-39452706/',
-  );
-  await expect(
-    galleryCaptions.first().getByRole('link', { name: /licencia/i }),
-  ).toHaveAttribute('href', 'https://www.pexels.com/license/');
-});
-
-test('v0_reduced_motion_keeps_copy_visible', async ({ page }) => {
+  expect(await page.locator('#hero [data-parallax]').count()).toBeGreaterThanOrEqual(3);
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.waitForTimeout(600);
+  const transform = await page.locator('#hero-img').evaluate((el) => getComputedStyle(el).transform);
+  expect(transform).not.toBe('none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByText('Bistró mediterráneo · Valencia')).toBeVisible();
+  await expect(page.locator('#hero-img')).toBeVisible();
   await expect(page.locator('#carta')).toBeVisible();
-});
-
-test('v0_story_hero_static_credits_gallery_mobile', async ({ page }) => {
-  const heroSrc = /marea-hero-seafood\.jpg$/;
-
-  // --- Desktop: hero stays static while scrolling Carta/Galería/Reservas ---
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
-
-  const heroImg = page.locator('#hero-img');
-  await expect(heroImg).toBeVisible();
-  await expect(heroImg).toHaveAttribute('src', heroSrc);
-  await expect(heroImg).toHaveAttribute('alt', /Fotografía ilustrativa de archivo/);
-  await expect(heroImg).toHaveAttribute('alt', /Seafood paella with lobster/);
-  await expect(heroImg).toHaveAttribute(
-    'alt',
-    /No representa el local ni los platos de Marea/
-  );
-
-  // Hero credit anchors match the still image (Pexels: Marcelo Verfe).
-  await expect(page.locator('#hero-scene-link-page')).toHaveAttribute(
-    'href',
-    'https://www.pexels.com/photo/seafood-paella-with-lobster-16743486/'
-  );
-  await expect(page.locator('#hero-scene-link-license')).toHaveAttribute(
-    'href',
-    'https://www.pexels.com/license/'
-  );
-  await expect(page.locator('#hero-scene-creator')).toHaveText('Marcelo Verfe');
-  await expect(page.locator('#hero-caption')).toContainText(
-    'Fotografía ilustrativa de archivo'
-  );
-
-  // Scroll to Carta — the hero source must not change. The image may scale via
-  // transform, but its src stays the same URL.
-  await page.locator('#carta').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await expect(heroImg).toHaveAttribute('src', heroSrc);
-
-  // Scroll to Galería — the hero source must not change.
-  await page.locator('#galeria').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await expect(heroImg).toHaveAttribute('src', heroSrc);
-
-  // Scroll to Reservas — the hero source must not change.
-  await page.locator('#reservas').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await expect(heroImg).toHaveAttribute('src', heroSrc);
-
-  // Gallery: a single credited Pexels photo with linked source/license.
-  const galleryImgs = page.locator('#galeria img');
-  await expect(galleryImgs).toHaveCount(1);
-  await expect(galleryImgs.first()).toHaveAttribute(
-    'src',
-    /marea-octopus-elegant\.jpg$/
-  );
-  await expect(galleryImgs.first()).toHaveAttribute(
-    'alt',
-    /Imagen de archivo: Gourmet grilled octopus on elegant plate/
-  );
-  await expect(galleryImgs.first()).toHaveAttribute(
-    'alt',
-    /No muestra el local ni los platos de Marea/
-  );
-
-  const galleryCaptions = page.locator('#galeria figcaption');
-  await expect(galleryCaptions).toHaveCount(1);
-  await expect(
-    galleryCaptions.first().getByRole('link', { name: /fuente/i })
-  ).toHaveAttribute(
-    'href',
-    'https://www.pexels.com/photo/gourmet-grilled-octopus-on-elegant-plate-39452706/'
-  );
-  await expect(
-    galleryCaptions.first().getByRole('link', { name: /licencia/i })
-  ).toHaveAttribute('href', 'https://www.pexels.com/license/');
-
-  // --- Mobile: hero stays static, first-fold demo note visible ---
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect(page.locator('#hero-img')).toHaveAttribute('src', heroSrc);
-
-  const disclosure = page.locator('[data-demo-disclosure]').first();
-  await expect(disclosure).toBeVisible();
-  await expect(disclosure).toContainText(/ficticio/i);
-  const rect = await disclosure.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { top: r.top, bottom: r.bottom, innerHeight: window.innerHeight };
-  });
-  expect(rect.top).toBeGreaterThanOrEqual(0);
-  expect(rect.bottom).toBeLessThanOrEqual(rect.innerHeight);
-
-  await page.locator('#galeria').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await expect(page.locator('#hero-img')).toHaveAttribute('src', heroSrc);
-
-  // --- Reduced motion: hero image stays visible with no crossfade transition ---
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const reducedHero = page.locator('#hero-img');
-  await expect(reducedHero).toBeVisible();
-  const transitionProperty = await reducedHero.evaluate(
-    (el) => getComputedStyle(el).transitionProperty
-  );
-  expect(transitionProperty).toBe('none');
 });
